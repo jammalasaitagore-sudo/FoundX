@@ -90,7 +90,7 @@ async function loadStats() {
       })
       .join('');
   } catch (error) {
-    qs('#stat-cards').innerHTML = `<div class="alert alert-error">${error.message}</div>`;
+    qs('#stat-cards').innerHTML = `<div class="alert alert-error">${escapeHtml(error.message)}</div>`;
   }
 }
 
@@ -178,7 +178,7 @@ async function loadItems() {
       });
     });
   } catch (error) {
-    panels.items.innerHTML = `<div class="alert alert-error">${error.message}</div>`;
+    panels.items.innerHTML = `<div class="alert alert-error">${escapeHtml(error.message)}</div>`;
   }
 }
 
@@ -219,7 +219,7 @@ async function loadClaims() {
       </div>
     `;
   } catch (error) {
-    panels.claims.innerHTML = `<div class="alert alert-error">${error.message}</div>`;
+    panels.claims.innerHTML = `<div class="alert alert-error">${escapeHtml(error.message)}</div>`;
   }
 }
 
@@ -256,7 +256,7 @@ async function loadUsers() {
       </div>
     `;
   } catch (error) {
-    panels.users.innerHTML = `<div class="alert alert-error">${error.message}</div>`;
+    panels.users.innerHTML = `<div class="alert alert-error">${escapeHtml(error.message)}</div>`;
   }
 }
 

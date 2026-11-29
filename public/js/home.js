@@ -1,5 +1,5 @@
 import { api } from './api.js';
-import { itemCard, emptyState, qs, renderHeader, skeletonGrid, toast } from './ui.js';
+import { emptyState, escapeHtml, itemCard, qs, renderHeader, skeletonGrid, toast } from './ui.js';
 
 renderHeader();
 
@@ -38,7 +38,7 @@ async function loadStats() {
       </div>
     `;
   } catch (error) {
-    host.innerHTML = `<div class="alert alert-error">Could not load statistics: ${error.message}</div>`;
+    host.innerHTML = `<div class="alert alert-error">Could not load statistics: ${escapeHtml(error.message)}</div>`;
   }
 }
 
@@ -54,7 +54,7 @@ async function loadRecent() {
       ? `<div class="item-grid">${data.items.map(itemCard).join('')}</div>`
       : emptyState('No items reported yet. Be the first to post one.', '/report.html', 'Report an item');
   } catch (error) {
-    host.innerHTML = `<div class="alert alert-error">Could not load items: ${error.message}</div>`;
+    host.innerHTML = `<div class="alert alert-error">Could not load items: ${escapeHtml(error.message)}</div>`;
   }
 }
 

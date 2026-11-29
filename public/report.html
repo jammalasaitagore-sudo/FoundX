@@ -10,8 +10,8 @@
     <header id="app-header"></header>
 
     <main class="container mt-3" style="max-width: 760px">
-      <h1>Report an item</h1>
-      <p class="muted">
+      <h1 id="report-heading">Report an item</h1>
+      <p class="muted" id="report-intro">
         Tell us what was lost or found. The more detail you give, the easier it is to match.
       </p>
 
@@ -49,7 +49,7 @@
             <select id="category" required>
               <option value="">Choose a category</option>
             </select>
-            <span class="field-error" id="category_id-error"></span>
+            <span class="field-error" id="category-error"></span>
           </label>
 
           <label class="field">

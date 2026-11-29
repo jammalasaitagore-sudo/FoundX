@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 import { env } from './config/env.js';
 import { supabaseAdmin } from './config/supabase.js';
+import { ApiError } from './utils/ApiError.js';
 import apiRoutes from './routes/index.js';
 import { errorHandler, notFoundHandler } from './middleware/error.js';
 
@@ -34,7 +35,7 @@ app.use(
       if (!origin || env.corsOrigins.includes(origin) || env.corsOrigins.includes('*')) {
         return callback(null, true);
       }
-      return callback(new Error(`Origin ${origin} is not allowed by CORS.`));
+      return callback(ApiError.forbidden(`Origin ${origin} is not allowed by CORS.`));
     },
     credentials: true,
   }),
@@ -101,7 +102,7 @@ app.get('/api/health', async (_req, res) => {
     data: {
       status: database === 'connected' ? 'ok' : 'degraded',
       service: 'FoundX API',
-      version: '1.4.0',
+      version: '1.5.0',
       environment: env.nodeEnv,
       database,
       ...(detail ? { database_error: detail } : {}),

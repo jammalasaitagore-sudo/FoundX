@@ -4,6 +4,7 @@ import {
   listItems,
   listItemsQuerySchema,
   listMyItems,
+  myItemsQuerySchema,
 } from '../controllers/items.controller.js';
 import {
   createItem,
@@ -27,7 +28,7 @@ const router = Router();
 
 // Public reads
 router.get('/', validate(listItemsQuerySchema, 'query'), listItems);
-router.get('/mine', requireAuth, listMyItems);
+router.get('/mine', requireAuth, validate(myItemsQuerySchema, 'query'), listMyItems);
 router.get('/:id', validate(idParamSchema, 'params'), getItem);
 
 // Claims raised against a specific item (Phase 3)

@@ -142,7 +142,7 @@ Delivered (plain HTML5, CSS3, ES modules — no framework, no build step):
 * New API surface: `GET /api/items/mine`, `GET /api/admin/stats`, `GET /api/admin/users`,
   `PATCH /api/admin/items/:id/status`.
 
-Verified offline: 29/29 checks — all nine pages and eleven assets return 200, every page loads its
+Verified offline: 29/29 checks — all eight pages and eleven assets return 200, every page loads its
 module, and the three admin endpoints plus `/items/mine` return `401` without a token.
 
 ## Phase 4.5 — Email notifications (complete)

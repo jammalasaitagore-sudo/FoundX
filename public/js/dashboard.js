@@ -125,7 +125,7 @@ async function loadListings() {
       </div>
     `;
   } catch (error) {
-    panels.listings.innerHTML = `<div class="alert alert-error">${error.message}</div>`;
+    panels.listings.innerHTML = `<div class="alert alert-error">${escapeHtml(error.message)}</div>`;
   }
 }
 
@@ -193,7 +193,7 @@ async function loadMyClaims() {
       });
     });
   } catch (error) {
-    panels.claims.innerHTML = `<div class="alert alert-error">${error.message}</div>`;
+    panels.claims.innerHTML = `<div class="alert alert-error">${escapeHtml(error.message)}</div>`;
   }
 }
 
@@ -275,7 +275,7 @@ async function loadReceived() {
       });
     });
   } catch (error) {
-    panels.received.innerHTML = `<div class="alert alert-error">${error.message}</div>`;
+    panels.received.innerHTML = `<div class="alert alert-error">${escapeHtml(error.message)}</div>`;
   }
 }
 
@@ -359,7 +359,7 @@ async function loadNotifications() {
       });
     });
   } catch (error) {
-    panels.notifications.innerHTML = `<div class="alert alert-error">${error.message}</div>`;
+    panels.notifications.innerHTML = `<div class="alert alert-error">${escapeHtml(error.message)}</div>`;
   }
 }
 

@@ -4,7 +4,7 @@ Two files, imported together:
 
 | File | What it is |
 |------|------------|
-| `FoundX.postman_collection.json` | 62 requests in 10 folders, 92 assertions |
+| `FoundX.postman_collection.json` | 62 requests in 10 folders, 140 assertions |
 | `FoundX.postman_environment.json` | The environment: base URL, demo credentials, tokens |
 
 ## Import
@@ -16,8 +16,9 @@ That is all. The collection targets the live site (`https://foundx-ein3.onrender
 so no local server and no environment are needed. The environment file is optional — import it only
 if you want to switch between the deployed site and localhost.
 
-All values live in the environment: base URL, demo credentials, tokens and ids. Nothing is
-hard-coded in a request.
+All values live in the environment or the collection variables: base URL, demo credentials,
+tokens and ids. The only literals inside request bodies are throwaway test values — a fake roll
+number, a test phone number, a deliberately wrong password.
 
 To test locally instead, change the `baseUrl` collection variable to `http://localhost:4000` and
 start the server with `npm start`.

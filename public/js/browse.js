@@ -1,6 +1,7 @@
 import { api } from './api.js';
 import {
   emptyState,
+  escapeHtml,
   itemCard,
   qs,
   qsa,
@@ -38,14 +39,14 @@ async function loadFilterOptions() {
     qs('#category').insertAdjacentHTML(
       'beforeend',
       categories.data.categories
-        .map((c) => `<option value="${c.slug}">${c.name}</option>`)
+        .map((c) => `<option value="${escapeHtml(c.slug)}">${escapeHtml(c.name)}</option>`)
         .join(''),
     );
 
     qs('#building').insertAdjacentHTML(
       'beforeend',
       buildings.data.buildings
-        .map((b) => `<option value="${b}">${b}</option>`)
+        .map((b) => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`)
         .join(''),
     );
   } catch {
@@ -65,11 +66,18 @@ function readFromUrl() {
   state.sort = params.get('sort') ?? 'newest';
   state.page = Number(params.get('page') ?? 1);
 
+  // Only assign values that exist as options, so a stale URL cannot leave the
+  // select showing "All categories" while a filter is actually applied.
+  const setSelect = (selector, value) => {
+    const select = qs(selector);
+    if ([...select.options].some((option) => option.value === value)) select.value = value;
+  };
+
   qs('#q').value = state.q;
-  qs('#category').value = state.category;
-  qs('#building').value = state.building;
+  setSelect('#category', state.category);
+  setSelect('#building', state.building);
   qs('#location').value = state.location;
-  qs('#sort').value = state.sort;
+  setSelect('#sort', state.sort);
 
   qsa('.chip').forEach((chip) => {
     chip.classList.toggle('active', chip.dataset.type === state.type);
@@ -123,7 +131,7 @@ async function loadItems() {
 
     renderPager(pagination);
   } catch (error) {
-    resultsHost.innerHTML = `<div class="alert alert-error">${error.message}</div>`;
+    resultsHost.innerHTML = `<div class="alert alert-error">${escapeHtml(error.message)}</div>`;
   }
 }
 
@@ -197,6 +205,7 @@ qs('#reset-btn').addEventListener('click', () => {
     state.location = '';
     state.sort = 'newest';
     state.page = 1;
+    qsa('.chip').forEach((chip) => chip.classList.toggle('active', chip.dataset.type === ''));
     writeToUrl();
     loadItems();
   }, 0);

@@ -149,9 +149,9 @@ Local run: 12/12 against `http://localhost:4000`. Deployed run: 12/12 against
 | Schema validation | Dates, enums, required fields, multipart coercion, role escalation | 20/20 |
 | HTTP routes (Phase 2) | Auth guards on five write routes, multipart, malformed UUID | 10/10 |
 | HTTP routes (Phase 3) | 12 claims/notification endpoints return 401 anonymously | 16/16 |
-| Pages and assets (Phase 4) | 9 pages, 11 assets, admin guards | 29/29 |
+| Pages and assets (Phase 4) | 8 pages, 11 assets, admin guards | 29/29 |
 | SQL migration | Applied twice to a real PostgreSQL instance | 12/12 behaviour checks |
-| Postman collection | 56 requests with assertions | see Postman evidence |
+| Postman collection | 62 requests, 140 assertions | see Postman evidence |
 
 ### 6.4 Required Postman cases (brief asks for 8+)
 
@@ -241,7 +241,7 @@ security model) were reviewed and can be explained and modified during the viva.
 | 6 | Admin | Stat cards and the four charts |
 | 7 | Terminal | `npm run doctor` — 20 PASS lines |
 | 8 | Terminal | `npm run smoke` against the live URL — 12 PASS lines |
-| 9 | Postman | Collection runner summary, 56 requests |
+| 9 | Postman | Collection runner summary, 62 requests |
 | 10 | Render | Service dashboard showing the live URL and deploy log |
 | 11 | Supabase | Table editor showing the five tables |
 | 12 | Email | A received "Someone claimed your item" message |

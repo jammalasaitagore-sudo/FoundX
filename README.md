@@ -84,26 +84,29 @@ FoundX/
 ├── scripts/
 │   ├── configure.mjs            # writes .env from your three keys
 │   ├── seed.js                  # demo users + 12 sample items
-│   └── smoke-test.js            # end-to-end API checks
+│   ├── smoke-test.js            # end-to-end API checks
+│   ├── doctor.js                # one-command environment/database audit
+│   └── test-email.js            # verifies SMTP and sends a test message
 ├── src/
 │   ├── config/
 │   │   ├── env.js               # environment validation
 │   │   ├── supabase.js          # admin + public Supabase clients
 │   │   └── constants.js         # campus buildings, enums, page sizes
-│   ├── controllers/
-│   │   ├── auth.controller.js   # register, login, logout, me, refresh
-│   │   └── items.controller.js  # list/search/filter, detail, meta endpoints
+│   ├── controllers/             # auth, items, items.write, claims, notifications, admin
 │   ├── middleware/
 │   │   ├── auth.js              # requireAuth, optionalAuth, requireAdmin
 │   │   ├── validate.js          # Zod request validation
 │   │   └── error.js             # 404 + central error handler
-│   ├── routes/                  # auth, items, meta route modules
+│   ├── routes/                  # auth, items, meta, claims, notifications, admin + index
 │   ├── utils/ApiError.js
 │   ├── app.js                   # Express app assembly
 │   └── server.js                # HTTP server + graceful shutdown
-├── supabase/migrations/
-│   ├── 0001_init.sql            # schema, triggers, indexes, RLS, storage, stats view
-│   └── 0002_seed_categories.sql # 9 item categories
+├── supabase/
+│   ├── setup_all.sql            # single-paste schema for the SQL Editor
+│   └── migrations/
+│       ├── 0001_init.sql            # schema, triggers, indexes, RLS, storage, stats view
+│       ├── 0002_seed_categories.sql # 9 item categories
+│       └── 0003_hardening.sql       # profile privilege guard, content-only updated_at
 ├── .env.example
 └── package.json
 ```
@@ -158,7 +161,7 @@ Override the password with `SEED_PASSWORD=... npm run seed`.
 
 ## 5. The website (Phase 4)
 
-Nine pages, plain HTML5 + CSS3 + ES modules, served by the same Express process:
+Eight pages, plain HTML5 + CSS3 + ES modules, served by the same Express process:
 
 | Page | URL | What it does |
 |------|-----|--------------|
@@ -353,9 +356,10 @@ Covers: health/database status, item listing, keyword search, invalid enum rejec
 categories, unauthenticated access (401), wrong password (401), invalid registration (400),
 login, profile fetch, logout, and rejection of the revoked token.
 
-**Postman:** import the collection **and** one environment file, pick the environment, then run.
-62 requests with assertions cover success paths, validation failures, ownership and role checks,
-unauthorised access and token revocation — see `postman/README.md`.
+**Postman:** import `postman/FoundX.postman_collection.json` and run it — it targets the deployed
+site by default, so no local server or environment is needed. 62 requests with 140 assertions cover
+success paths, validation failures, ownership and role checks, unauthorised access and token
+revocation — see `postman/README.md`.
 
 ---
 

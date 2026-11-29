@@ -116,7 +116,7 @@ Skip this and the app still works — emails are simply logged instead of sent.
 
 1. Postman → **Import** → **File** → `postman/FoundX.postman_collection.json`.
 2. Collection → **Variables** → set `baseUrl` to `http://localhost:4000`.
-3. Collection → **Run** → **Run FoundX**. Expect every request green (26 requests).
+3. Collection → **Run** → **Run FoundX**. Expect every request green (62 requests).
 
 Details and how to save screenshots for the report: `postman/README.md`.
 

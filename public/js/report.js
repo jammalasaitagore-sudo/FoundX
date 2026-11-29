@@ -30,13 +30,13 @@ async function init() {
     qs('#category').insertAdjacentHTML(
       'beforeend',
       categories.data.categories
-        .map((c) => `<option value="${c.slug}">${c.name}</option>`)
+        .map((c) => `<option value="${escapeHtml(c.slug)}">${escapeHtml(c.name)}</option>`)
         .join(''),
     );
 
     qs('#campus_building').insertAdjacentHTML(
       'beforeend',
-      buildings.data.buildings.map((b) => `<option value="${b}">${b}</option>`).join(''),
+      buildings.data.buildings.map((b) => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join(''),
     );
   } catch (error) {
     alertBox(alertHost, `Could not load the form options: ${error.message}`);
@@ -130,7 +130,11 @@ form.addEventListener('submit', async (event) => {
       showSuccess(data);
     } catch (error) {
       if (error.details?.length) {
-        error.details.forEach((detail) => setFieldError(detail.field, detail.message));
+        // The API names the field category_id; the form calls it category.
+        const FIELD_ALIASES = { category_id: 'category' };
+        error.details.forEach((detail) =>
+          setFieldError(FIELD_ALIASES[detail.field] ?? detail.field, detail.message),
+        );
         alertBox(alertHost, 'Please fix the highlighted fields.');
       } else {
         alertBox(alertHost, error.message);
@@ -145,8 +149,8 @@ function showSuccess(data) {
   const { item, possible_duplicates: matches } = data;
 
   form.classList.add('hidden');
-  qs('h1').textContent = 'Report submitted';
-  qs('.muted').textContent = 'Your listing is live. Here is what happens next.';
+  qs('#report-heading').textContent = 'Report submitted';
+  qs('#report-intro').textContent = 'Your listing is live. Here is what happens next.';
 
   const panel = qs('#success-panel');
   panel.classList.remove('hidden');

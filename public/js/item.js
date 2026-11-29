@@ -14,7 +14,6 @@ import {
   typeBadge,
   withBusy,
 } from './ui.js';
-
 renderHeader();
 
 const itemId = param('id');
@@ -116,31 +115,37 @@ function renderActionCard(item, { canManage, canClaim, isOwner, isAdmin }) {
   }
 
   if (canManage) {
-    const statuses = ['open', 'claimed', 'resolved', 'archived'];
+    // Only offer the moves the API will actually accept.
+    const STATUS_TRANSITIONS = {
+      open: ['claimed', 'resolved', 'archived'],
+      claimed: ['open', 'resolved', 'archived'],
+      resolved: ['open', 'archived'],
+      archived: ['open'],
+    };
+    const statuses = STATUS_TRANSITIONS[item.status] ?? [];
+
     host.innerHTML = `
       <h2 class="mt-0" style="font-size: 1.1rem">${isAdmin && !isOwner ? 'Admin actions' : 'Your listing'}</h2>
       <p class="muted" style="font-size: 0.88rem">
         ${isOwner ? 'You posted this item, so you can change its status or remove it.' : 'You are signed in as an administrator.'}
       </p>
       <div id="owner-alert"></div>
-      <label class="field">
-        <span class="label">Status</span>
-        <select id="status-select">
-          ${statuses
-            .map((status) => `<option value="${status}" ${status === item.status ? 'selected' : ''}>${status}</option>`)
-            .join('')}
-        </select>
-      </label>
-      <button class="btn btn-block" id="status-btn" type="button">Update status</button>
+      ${
+        statuses.length
+          ? `<label class="field">
+               <span class="label">Change status to</span>
+               <select id="status-select">
+                 ${statuses.map((status) => `<option value="${status}">${status}</option>`).join('')}
+               </select>
+             </label>
+             <button class="btn btn-block" id="status-btn" type="button">Update status</button>`
+          : '<p class="muted" style="font-size:.88rem">This listing is closed — no further status changes are possible.</p>'
+      }
       <button class="btn btn-danger btn-block mt-1" id="delete-btn" type="button">Delete this item</button>
     `;
 
-    qs('#status-btn').addEventListener('click', async (event) => {
+    qs('#status-btn')?.addEventListener('click', async (event) => {
       const status = qs('#status-select').value;
-      if (status === item.status) {
-        toast('That is already the current status.', 'info');
-        return;
-      }
       await withBusy(event.currentTarget, async () => {
         try {
           const endpoint = isAdmin && !isOwner ? `/admin/items/${item.id}/status` : `/items/${item.id}/status`;

@@ -108,11 +108,16 @@ export const listItems = asyncHandler(async (req, res) => {
   });
 });
 
+/** Query schema for GET /api/items/mine */
+export const myItemsQuerySchema = z.object({
+  status: z.enum(ITEM_STATUSES).optional(),
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(MAX_PAGE_SIZE).default(20),
+});
+
 /** GET /api/items/mine - the signed-in user's own listings (dashboard) */
 export const listMyItems = asyncHandler(async (req, res) => {
-  const page = Number(req.query.page ?? 1);
-  const limit = Math.min(Number(req.query.limit ?? 20), 50);
-  const status = req.query.status;
+  const { page, limit, status } = req.query;
 
   let query = supabaseAdmin
     .from('items')
@@ -171,7 +176,9 @@ export const getItem = asyncHandler(async (req, res) => {
     .from('items')
     .update({ views: (data.views ?? 0) + 1 })
     .eq('id', id)
-    .then(() => {});
+    .then(({ error: viewError }) => {
+      if (viewError) console.warn('[FoundX] View counter failed:', viewError.message);
+    });
 
   const { count: claimCount } = await supabaseAdmin
     .from('claims')

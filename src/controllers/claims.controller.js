@@ -39,15 +39,35 @@ export const createClaim = asyncHandler(async (req, res) => {
     throw ApiError.badRequest(`This item is "${item.status}" and no longer accepts claims.`);
   }
 
-  const { data: claim, error: insertError } = await supabaseAdmin
+  // A withdrawn or rejected claim leaves its row behind, and the table has a
+  // unique (item_id, claimant_id) constraint, so inserting again would fail.
+  // Reviving that row keeps the constraint intact and lets a student re-claim.
+  const { data: existing } = await supabaseAdmin
     .from('claims')
-    .insert({
-      item_id: item.id,
-      claimant_id: req.user.id,
-      message: req.body.message,
-      proof_description: req.body.proof_description ?? null,
-      contact_info: req.body.contact_info ?? null,
-    })
+    .select('id, status')
+    .eq('item_id', item.id)
+    .eq('claimant_id', req.user.id)
+    .maybeSingle();
+
+  if (existing && !['cancelled', 'rejected'].includes(existing.status)) {
+    throw ApiError.conflict('You have already submitted a claim for this item.');
+  }
+
+  const claimFields = {
+    message: req.body.message,
+    proof_description: req.body.proof_description ?? null,
+    contact_info: req.body.contact_info ?? null,
+    status: 'pending',
+    review_note: null,
+    reviewed_by: null,
+    reviewed_at: null,
+  };
+
+  const write = existing
+    ? supabaseAdmin.from('claims').update(claimFields).eq('id', existing.id)
+    : supabaseAdmin.from('claims').insert({ item_id: item.id, claimant_id: req.user.id, ...claimFields });
+
+  const { data: claim, error: insertError } = await write
     .select('id, item_id, claimant_id, message, status, created_at')
     .single();
 
@@ -224,7 +244,13 @@ export const reviewClaim = asyncHandler(async (req, res) => {
   if (nextStatus === 'approved') {
     // The item is spoken for: move it to "claimed" if it is still open.
     if (claim.item?.status === 'open') {
-      await supabaseAdmin.from('items').update({ status: 'claimed' }).eq('id', claim.item_id);
+      const { error: itemError } = await supabaseAdmin
+        .from('items')
+        .update({ status: 'claimed' })
+        .eq('id', claim.item_id);
+      if (itemError) {
+        console.warn('[FoundX] Could not move item to claimed:', itemError.message);
+      }
     }
 
     // Close the competing pending claims so nobody waits forever.
@@ -236,7 +262,7 @@ export const reviewClaim = asyncHandler(async (req, res) => {
       .neq('id', claim.id);
 
     if (others?.length) {
-      await supabaseAdmin
+      const { error: bulkError } = await supabaseAdmin
         .from('claims')
         .update({
           status: 'rejected',
@@ -246,6 +272,9 @@ export const reviewClaim = asyncHandler(async (req, res) => {
         })
         .in('id', others.map((row) => row.id));
 
+      if (bulkError) {
+        console.warn('[FoundX] Could not reject competing claims:', bulkError.message);
+      }
       others.forEach((row) => {
         notifications.push({
           user_id: row.claimant_id,

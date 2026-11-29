@@ -37,7 +37,7 @@ Render prompts for every value marked `sync: false`. Use exactly these:
 | `SUPABASE_URL` | `https://yqbekyrnznlvqfxcxdup.supabase.co` |
 | `SUPABASE_ANON_KEY` | your `sb_publishable_…` key |
 | `SUPABASE_SERVICE_ROLE_KEY` | your `sb_secret_…` key |
-| `PUBLIC_URL` | `https://foundx.onrender.com` (your service URL; you can fix it after the first deploy) |
+| `PUBLIC_URL` | `https://foundx-ein3.onrender.com` (the live service URL; correct it if your service name differs) |
 | `SMTP_HOST` | `smtp-relay.brevo.com` |
 | `SMTP_USER` | `c5bf1e001@smtp-brevo.com` |
 | `SMTP_PASS` | your Brevo SMTP key |

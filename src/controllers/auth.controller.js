@@ -88,15 +88,26 @@ export const register = asyncHandler(async (req, res) => {
 
   // The database trigger creates the profile row; read it back.
   const profile = await fetchProfile(created.user.id);
-  const session = await issueSession(email, password);
 
   // Welcome email: best effort, never delays the response.
   const welcome = welcomeEmail({ name: full_name, email });
   void sendMail({ to: email, subject: welcome.subject, html: welcome.html, text: welcome.text });
 
+  // Signing in immediately is a convenience, not a requirement: if the project
+  // still has "Confirm email" enabled, the account exists and the client can
+  // simply log in later instead of seeing a 401.
+  let session = null;
+  try {
+    session = await issueSession(email, password);
+  } catch {
+    session = null;
+  }
+
   res.status(201).json({
     success: true,
-    message: 'Account created successfully.',
+    message: session
+      ? 'Account created successfully.'
+      : 'Account created. Please log in with your email and password.',
     data: {
       user: profile,
       access_token: session?.access_token ?? null,

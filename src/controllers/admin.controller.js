@@ -1,22 +1,46 @@
 import { supabaseAdmin } from '../config/supabase.js';
 import { ApiError, asyncHandler } from '../utils/ApiError.js';
 
+/**
+ * PostgREST caps a response at 1000 rows, so charts built from one select
+ * would silently stop counting after that. This pages through everything.
+ */
+async function fetchAll(table, columns) {
+  const pageSize = 1000;
+  const rows = [];
+
+  for (let from = 0; ; from += pageSize) {
+    const { data, error } = await supabaseAdmin
+      .from(table)
+      .select(columns)
+      .range(from, from + pageSize - 1);
+
+    if (error) throw new ApiError(500, error.message, 'stats_query_failed');
+    if (!data?.length) break;
+
+    rows.push(...data);
+    if (data.length < pageSize) break;
+  }
+
+  return rows;
+}
+
 /** GET /api/admin/stats - everything the admin dashboard charts need. */
 export const getStats = asyncHandler(async (_req, res) => {
-  const [{ data: totals, error: totalsError }, { data: items, error: itemsError }, { data: claims, error: claimsError }, { data: categories }] =
-    await Promise.all([
-      supabaseAdmin.from('admin_stats').select('*').single(),
-      supabaseAdmin.from('items').select('id, listing_type, status, category_id, campus_building, created_at'),
-      supabaseAdmin.from('claims').select('id, status, created_at'),
-      supabaseAdmin.from('categories').select('id, name'),
-    ]);
+  const [
+    { data: totals, error: totalsError },
+    allItems,
+    allClaims,
+    { data: categories },
+  ] = await Promise.all([
+    supabaseAdmin.from('admin_stats').select('*').single(),
+    fetchAll('items', 'id, listing_type, status, category_id, campus_building, created_at'),
+    fetchAll('claims', 'id, status, created_at'),
+    supabaseAdmin.from('categories').select('id, name'),
+  ]);
 
   if (totalsError) throw new ApiError(500, totalsError.message, 'stats_query_failed');
-  if (itemsError) throw new ApiError(500, itemsError.message, 'stats_query_failed');
-  if (claimsError) throw new ApiError(500, claimsError.message, 'stats_query_failed');
 
-  const allItems = items ?? [];
-  const allClaims = claims ?? [];
   const categoryNames = new Map((categories ?? []).map((c) => [c.id, c.name]));
 
   const countBy = (rows, keyFn) => {

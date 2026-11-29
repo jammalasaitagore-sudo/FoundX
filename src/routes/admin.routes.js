@@ -10,7 +10,18 @@ const router = Router();
 router.use(requireAuth, requireAdmin);
 
 router.get('/stats', getStats);
-router.get('/users', listUsers);
+router.get(
+  '/users',
+  validate(
+    z.object({
+      q: z.string().trim().max(80).optional(),
+      page: z.coerce.number().int().min(1).default(1),
+      limit: z.coerce.number().int().min(1).max(50).default(20),
+    }),
+    'query',
+  ),
+  listUsers,
+);
 router.patch(
   '/items/:id/status',
   validate(z.object({ id: z.string().uuid('Item id must be a valid UUID.') }), 'params'),

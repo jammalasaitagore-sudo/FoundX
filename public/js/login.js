@@ -6,9 +6,15 @@ renderHeader();
 const form = qs('#login-form');
 const alertHost = qs('#form-alert');
 
+/** Only ever redirect to a same-origin path, never to an absolute URL. */
+function safeNext() {
+  const next = param('next');
+  return next.startsWith('/') && !next.startsWith('//') ? next : '/dashboard.html';
+}
+
 // Already signed in? No need to see this page.
 if (session.isLoggedIn) {
-  location.replace(param('next') || '/dashboard.html');
+  location.replace(safeNext());
 }
 
 function setFieldError(fieldId, message) {
@@ -45,7 +51,7 @@ form.addEventListener('submit', async (event) => {
       const { data } = await api('/auth/login', { method: 'POST', body: { email, password }, auth: false });
       session.save(data);
       toast(`Welcome back, ${data.user.full_name.split(' ')[0]}.`, 'success');
-      setTimeout(() => location.assign(param('next') || '/dashboard.html'), 350);
+      setTimeout(() => location.assign(safeNext()), 350);
     } catch (error) {
       alertBox(alertHost, error.status === 401 ? 'Invalid email or password.' : error.message);
     }

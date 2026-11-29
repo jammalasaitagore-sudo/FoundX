@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "7b1f9c2a-4d3e-4a6b-9f21-foundx0001",
     "name": "FoundX - Campus Lost and Found API",
-    "description": "FoundX - Campus Lost and Found API. 62 requests, 92 assertions.\n\nTARGETS THE LIVE SITE BY DEFAULT: https://foundx-ein3.onrender.com\nNo local server and no environment are required - just import and run.\n\nHOW TO RUN\n1. Import FoundX.postman_collection.json (the environment file is optional).\n2. Collection -> Run -> Run FoundX.\n3. The first request may take up to 30 seconds: free Render instances sleep when idle.\n\nTo test locally instead, set the baseUrl variable to http://localhost:4000.\n\nDemo accounts (password FoundX@2026):\n  sai.tagore@foundx.edu   ananya.rao@foundx.edu   vikram.nair@foundx.edu   admin@foundx.edu",
+    "description": "FoundX - Campus Lost and Found API. 62 requests, 140 assertions.\n\nEvery URL is the full address of the deployed site: no variables to configure, no environment to select, no local server to start. Import and press Run.\n\nLive site: https://foundx-ein3.onrender.com\nDemo accounts (password FoundX@2026): sai.tagore@foundx.edu, ananya.rao@foundx.edu, vikram.nair@foundx.edu, admin@foundx.edu\n\nThe first request may take up to 30 seconds if the free instance was asleep.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -138,7 +138,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/health"
+              "raw": "https://foundx-ein3.onrender.com/api/health"
             },
             "description": "Returns the API status and whether Supabase Postgres is reachable."
           }
@@ -161,7 +161,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api"
+              "raw": "https://foundx-ein3.onrender.com/api"
             }
           }
         }
@@ -202,7 +202,7 @@
               "raw": "{\n  \"email\": \"{{userEmail}}\",\n  \"password\": \"{{userPassword}}\"\n}"
             },
             "url": {
-              "raw": "{{baseUrl}}/api/auth/login"
+              "raw": "https://foundx-ein3.onrender.com/api/auth/login"
             },
             "description": "Run this first. The test script stores the token in the collection variable `accessToken`."
           }
@@ -232,7 +232,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/auth/me"
+              "raw": "https://foundx-ein3.onrender.com/api/auth/me"
             }
           }
         },
@@ -269,7 +269,7 @@
               "raw": "{\n  \"phone\": \"+91 98765 43210\"\n}"
             },
             "url": {
-              "raw": "{{baseUrl}}/api/auth/me"
+              "raw": "https://foundx-ein3.onrender.com/api/auth/me"
             }
           }
         },
@@ -303,7 +303,7 @@
               "raw": "{\n  \"full_name\": \"Postman Tester\",\n  \"email\": \"postman.tester.{{$timestamp}}@foundx.edu\",\n  \"password\": \"FoundX@2026\",\n  \"roll_number\": \"23BCS9999\",\n  \"department\": \"B.Tech CSE\",\n  \"phone\": \"+91 91234 56789\"\n}"
             },
             "url": {
-              "raw": "{{baseUrl}}/api/auth/register"
+              "raw": "https://foundx-ein3.onrender.com/api/auth/register"
             },
             "description": "The email uses Postman's dynamic {{$timestamp}} so the request can be re-run without hitting the duplicate-email check."
           }
@@ -335,7 +335,7 @@
               "raw": "{\n  \"refresh_token\": \"{{refreshToken}}\"\n}"
             },
             "url": {
-              "raw": "{{baseUrl}}/api/auth/refresh"
+              "raw": "https://foundx-ein3.onrender.com/api/auth/refresh"
             }
           }
         },
@@ -369,7 +369,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/auth/login"
+              "raw": "https://foundx-ein3.onrender.com/api/auth/login"
             },
             "body": {
               "mode": "raw",
@@ -408,7 +408,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/items?page=1&limit=5&sort=newest"
+              "raw": "https://foundx-ein3.onrender.com/api/items?page=1&limit=5&sort=newest"
             }
           }
         },
@@ -437,7 +437,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/items?q=wallet"
+              "raw": "https://foundx-ein3.onrender.com/api/items?q=wallet"
             }
           }
         },
@@ -470,7 +470,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/items?type=found&category=documents&building=Central%20Library&sort=event_date_desc"
+              "raw": "https://foundx-ein3.onrender.com/api/items?type=found&category=documents&building=Central%20Library&sort=event_date_desc"
             }
           }
         },
@@ -494,7 +494,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/items/{{itemId}}"
+              "raw": "https://foundx-ein3.onrender.com/api/items/{{itemId}}"
             }
           }
         },
@@ -516,7 +516,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/items/00000000-0000-0000-0000-000000000000"
+              "raw": "https://foundx-ein3.onrender.com/api/items/00000000-0000-0000-0000-000000000000"
             }
           }
         }
@@ -543,7 +543,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/meta/categories"
+              "raw": "https://foundx-ein3.onrender.com/api/meta/categories"
             }
           }
         },
@@ -565,7 +565,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/meta/buildings"
+              "raw": "https://foundx-ein3.onrender.com/api/meta/buildings"
             }
           }
         },
@@ -588,7 +588,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/meta/stats"
+              "raw": "https://foundx-ein3.onrender.com/api/meta/stats"
             }
           }
         }
@@ -627,7 +627,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/items"
+              "raw": "https://foundx-ein3.onrender.com/api/items"
             },
             "body": {
               "mode": "raw",
@@ -667,7 +667,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/items"
+              "raw": "https://foundx-ein3.onrender.com/api/items"
             },
             "body": {
               "mode": "raw",
@@ -701,7 +701,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/items/{{createdItemId}}"
+              "raw": "https://foundx-ein3.onrender.com/api/items/{{createdItemId}}"
             }
           }
         },
@@ -734,7 +734,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/items/{{createdItemId}}"
+              "raw": "https://foundx-ein3.onrender.com/api/items/{{createdItemId}}"
             },
             "body": {
               "mode": "raw",
@@ -769,7 +769,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/items/{{createdItemId}}"
+              "raw": "https://foundx-ein3.onrender.com/api/items/{{createdItemId}}"
             },
             "body": {
               "mode": "raw",
@@ -804,7 +804,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/items/{{createdItemId}}/status"
+              "raw": "https://foundx-ein3.onrender.com/api/items/{{createdItemId}}/status"
             },
             "body": {
               "mode": "raw",
@@ -839,7 +839,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/items/{{createdItemId}}/status"
+              "raw": "https://foundx-ein3.onrender.com/api/items/{{createdItemId}}/status"
             },
             "body": {
               "mode": "raw",
@@ -874,7 +874,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/items/{{createdItemId}}/status"
+              "raw": "https://foundx-ein3.onrender.com/api/items/{{createdItemId}}/status"
             },
             "body": {
               "mode": "raw",
@@ -908,7 +908,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/items"
+              "raw": "https://foundx-ein3.onrender.com/api/items"
             }
           }
         },
@@ -939,7 +939,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/items/{{otherItemId}}"
+              "raw": "https://foundx-ein3.onrender.com/api/items/{{otherItemId}}"
             },
             "body": {
               "mode": "raw",
@@ -971,7 +971,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/items/{{createdItemId}}"
+              "raw": "https://foundx-ein3.onrender.com/api/items/{{createdItemId}}"
             }
           }
         },
@@ -997,7 +997,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/items/{{createdItemId}}"
+              "raw": "https://foundx-ein3.onrender.com/api/items/{{createdItemId}}"
             }
           }
         },
@@ -1023,7 +1023,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/items/{{duplicateItemId}}"
+              "raw": "https://foundx-ein3.onrender.com/api/items/{{duplicateItemId}}"
             },
             "description": "Keeps the database tidy so the collection can be re-run."
           }
@@ -1060,7 +1060,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/items"
+              "raw": "https://foundx-ein3.onrender.com/api/items"
             },
             "body": {
               "mode": "raw",
@@ -1098,7 +1098,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/auth/login"
+              "raw": "https://foundx-ein3.onrender.com/api/auth/login"
             },
             "body": {
               "mode": "raw",
@@ -1136,7 +1136,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/items/{{claimTargetItemId}}/claims"
+              "raw": "https://foundx-ein3.onrender.com/api/items/{{claimTargetItemId}}/claims"
             },
             "body": {
               "mode": "raw",
@@ -1171,7 +1171,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/items/{{claimTargetItemId}}/claims"
+              "raw": "https://foundx-ein3.onrender.com/api/items/{{claimTargetItemId}}/claims"
             },
             "body": {
               "mode": "raw",
@@ -1206,7 +1206,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/items/{{claimTargetItemId}}/claims"
+              "raw": "https://foundx-ein3.onrender.com/api/items/{{claimTargetItemId}}/claims"
             },
             "body": {
               "mode": "raw",
@@ -1238,7 +1238,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/claims/mine"
+              "raw": "https://foundx-ein3.onrender.com/api/claims/mine"
             }
           }
         },
@@ -1266,7 +1266,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/claims/received"
+              "raw": "https://foundx-ein3.onrender.com/api/claims/received"
             }
           }
         },
@@ -1297,7 +1297,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/claims/{{claimId}}/status"
+              "raw": "https://foundx-ein3.onrender.com/api/claims/{{claimId}}/status"
             },
             "body": {
               "mode": "raw",
@@ -1334,7 +1334,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/claims/{{claimId}}/status"
+              "raw": "https://foundx-ein3.onrender.com/api/claims/{{claimId}}/status"
             },
             "body": {
               "mode": "raw",
@@ -1365,7 +1365,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/items/{{claimTargetItemId}}"
+              "raw": "https://foundx-ein3.onrender.com/api/items/{{claimTargetItemId}}"
             }
           }
         },
@@ -1396,7 +1396,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/claims/{{claimId}}/status"
+              "raw": "https://foundx-ein3.onrender.com/api/claims/{{claimId}}/status"
             },
             "body": {
               "mode": "raw",
@@ -1428,7 +1428,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/notifications"
+              "raw": "https://foundx-ein3.onrender.com/api/notifications"
             }
           }
         },
@@ -1456,7 +1456,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/notifications"
+              "raw": "https://foundx-ein3.onrender.com/api/notifications"
             }
           }
         },
@@ -1483,7 +1483,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/notifications/unread-count"
+              "raw": "https://foundx-ein3.onrender.com/api/notifications/unread-count"
             }
           }
         },
@@ -1509,7 +1509,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/notifications/read-all"
+              "raw": "https://foundx-ein3.onrender.com/api/notifications/read-all"
             }
           }
         },
@@ -1536,7 +1536,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/notifications/unread-count"
+              "raw": "https://foundx-ein3.onrender.com/api/notifications/unread-count"
             }
           }
         },
@@ -1562,7 +1562,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/items/{{claimTargetItemId}}"
+              "raw": "https://foundx-ein3.onrender.com/api/items/{{claimTargetItemId}}"
             }
           }
         }
@@ -1598,7 +1598,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/admin/stats"
+              "raw": "https://foundx-ein3.onrender.com/api/admin/stats"
             }
           }
         },
@@ -1625,7 +1625,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/admin/users?limit=10"
+              "raw": "https://foundx-ein3.onrender.com/api/admin/users?limit=10"
             }
           }
         },
@@ -1652,7 +1652,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/claims?limit=10"
+              "raw": "https://foundx-ein3.onrender.com/api/claims?limit=10"
             }
           }
         },
@@ -1679,7 +1679,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/admin/stats"
+              "raw": "https://foundx-ein3.onrender.com/api/admin/stats"
             },
             "description": "Role-based access control: the student token is valid but not an administrator."
           }
@@ -1711,7 +1711,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/admin/items/{{itemId}}/status"
+              "raw": "https://foundx-ein3.onrender.com/api/admin/items/{{itemId}}/status"
             },
             "body": {
               "mode": "raw",
@@ -1744,7 +1744,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/items?type=stolen"
+              "raw": "https://foundx-ein3.onrender.com/api/items?type=stolen"
             }
           }
         },
@@ -1766,7 +1766,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/items?category=teleporters"
+              "raw": "https://foundx-ein3.onrender.com/api/items?category=teleporters"
             }
           }
         },
@@ -1802,7 +1802,7 @@
               "raw": "{\n  \"full_name\": \"X\",\n  \"email\": \"not-an-email\",\n  \"password\": \"123\"\n}"
             },
             "url": {
-              "raw": "{{baseUrl}}/api/auth/register"
+              "raw": "https://foundx-ein3.onrender.com/api/auth/register"
             }
           }
         },
@@ -1833,7 +1833,7 @@
               "raw": "{\n  \"email\": \"{{userEmail}}\",\n  \"password\": \"definitely-wrong\"\n}"
             },
             "url": {
-              "raw": "{{baseUrl}}/api/auth/login"
+              "raw": "https://foundx-ein3.onrender.com/api/auth/login"
             }
           }
         },
@@ -1864,7 +1864,7 @@
               "raw": "{\n  \"full_name\": \"Duplicate Tester\",\n  \"email\": \"{{userEmail}}\",\n  \"password\": \"FoundX@2026\"\n}"
             },
             "url": {
-              "raw": "{{baseUrl}}/api/auth/register"
+              "raw": "https://foundx-ein3.onrender.com/api/auth/register"
             }
           }
         },
@@ -1886,7 +1886,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/does-not-exist"
+              "raw": "https://foundx-ein3.onrender.com/api/does-not-exist"
             }
           }
         }
@@ -1913,7 +1913,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/auth/me"
+              "raw": "https://foundx-ein3.onrender.com/api/auth/me"
             }
           }
         },
@@ -1940,7 +1940,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/auth/me"
+              "raw": "https://foundx-ein3.onrender.com/api/auth/me"
             }
           }
         },
@@ -1970,7 +1970,7 @@
               "raw": "{\n  \"full_name\": \"Hacker\"\n}"
             },
             "url": {
-              "raw": "{{baseUrl}}/api/auth/me"
+              "raw": "https://foundx-ein3.onrender.com/api/auth/me"
             }
           }
         }
@@ -2002,7 +2002,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/auth/logout"
+              "raw": "https://foundx-ein3.onrender.com/api/auth/logout"
             }
           }
         },
@@ -2029,7 +2029,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/auth/me"
+              "raw": "https://foundx-ein3.onrender.com/api/auth/me"
             }
           }
         }
@@ -2042,18 +2042,7 @@
       "script": {
         "type": "text/javascript",
         "exec": [
-          "// Target the deployed site by default - no local server required.",
-          "let baseUrl = String(pm.variables.get('baseUrl') || '');",
-          "if (!baseUrl || baseUrl.includes('{{')) {",
-          "    baseUrl = 'https://foundx-ein3.onrender.com';",
-          "    pm.variables.set('baseUrl', baseUrl);",
-          "    console.warn('baseUrl was not set - defaulted to ' + baseUrl);",
-          "}",
-          "if (!/^https?:\\/\\//.test(baseUrl)) {",
-          "    baseUrl = 'http://' + baseUrl;",
-          "    pm.variables.set('baseUrl', baseUrl);",
-          "}",
-          "console.log('Request base URL: ' + baseUrl);"
+          "console.log('Calling: ' + pm.request.url.toString());"
         ]
       }
     }
