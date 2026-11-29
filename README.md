@@ -79,8 +79,7 @@ FoundX/
 │       └── home/browse/item/report/login/register/dashboard/admin.js
 ├── postman/
 │   ├── FoundX.postman_collection.json           # 62 requests with assertions
-│   ├── FoundX-Local.postman_environment.json    # localhost:4000
-│   ├── FoundX-Render.postman_environment.json   # deployed URL
+│   ├── FoundX.postman_environment.json          # base URL, credentials, tokens
 │   └── README.md                                # how to run and save evidence
 ├── scripts/
 │   ├── configure.mjs            # writes .env from your three keys

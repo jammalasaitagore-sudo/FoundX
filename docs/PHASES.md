@@ -32,8 +32,8 @@ Delivered:
 * `npm run smoke` — 12 automated checks.
 * `scripts/configure.mjs` — writes `.env` from three command-line arguments or prompts, so the
   project can be set up without editing any file.
-* Postman suite — 62 requests across 10 folders, plus two environment files (local and Render) so
-  the same collection runs against either target by switching one dropdown.
+* Postman suite — 62 requests across 10 folders, plus one environment file (base URL, credentials, tokens) so the same collection runs against
+  localhost or the deployed site by changing a single value.
 
 Verified locally: server boots, all public routes answer, validation returns 400, protected
 routes return 401 without a token, unknown routes return 404 JSON.

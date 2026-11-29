@@ -1,22 +1,25 @@
 # Postman testing — FoundX
 
-Three files, imported together:
+Two files, imported together:
 
 | File | What it is |
 |------|------------|
-| `FoundX.postman_collection.json` | 62 requests in 10 folders, each with assertions |
-| `FoundX-Local.postman_environment.json` | Environment pointing at `http://localhost:4000` |
-| `FoundX-Render.postman_environment.json` | Environment pointing at the deployed URL |
+| `FoundX.postman_collection.json` | 62 requests in 10 folders, 92 assertions |
+| `FoundX.postman_environment.json` | The environment: base URL, demo credentials, tokens |
 
 ## Import
 
-1. Postman → **Import** → **File** → select all three files at once.
-2. Top-right environment dropdown → choose **FoundX - Local** (or **FoundX - Render**).
-3. Collection → **Run** → **Run FoundX**.
+1. Postman → **Import** → **File** → select both files at once.
+2. Top-right environment dropdown → choose **FoundX**.
+3. Collection → **Run** → in the Runner, set its own **Environment** row to **FoundX** as well
+   (it defaults to "none", which is the most common reason for a wall of failures).
+4. **Run FoundX**.
 
 All values live in the environment: base URL, demo credentials, tokens and ids. Nothing is
-hard-coded in a request, so switching between localhost and the deployed site is one dropdown
-change.
+hard-coded in a request.
+
+To test the deployed site instead of localhost, open the environment and change `baseUrl` to
+`https://foundx-ein3.onrender.com`.
 
 ## Demo accounts
 
@@ -71,10 +74,9 @@ variables — or just run the whole collection, which is the point.
 
 ## Switching to the deployed site
 
-Pick **FoundX - Render** in the dropdown and run again. If the free instance was asleep, the first
-request may take ~30 seconds — let it finish.
-
-To test a different deployment, duplicate the environment and change `baseUrl`.
+Change `baseUrl` in the environment to `https://foundx-ein3.onrender.com` and run again. If the
+free instance was asleep, the first request may take ~30 seconds — let it finish. Change it back to
+`http://localhost:4000` to test locally.
 
 ## Notes
 
@@ -84,3 +86,5 @@ To test a different deployment, duplicate the environment and change `baseUrl`.
   same database.
 * Uploading a photo is not in the collection because it needs a local file: switch the create
   request body to **form-data** and add a file field named `image` if you want to demonstrate it.
+* If `baseUrl` is unresolved, the collection stops immediately with a message telling you to pick
+  the environment — you will not get 62 "No response" failures.
