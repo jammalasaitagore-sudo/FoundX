@@ -32,9 +32,8 @@ Delivered:
 * `npm run smoke` — 12 automated checks.
 * `scripts/configure.mjs` — writes `.env` from three command-line arguments or prompts, so the
   project can be set up without editing any file.
-* `postman/FoundX.postman_collection.json` — 26 requests with assertions across 7 folders
-  (health, auth, items, meta, invalid input, unauthorised access, logout/revocation). Delivered
-  early so API evidence exists for every phase, not only at the end.
+* Postman suite — 62 requests across 10 folders, plus two environment files (local and Render) so
+  the same collection runs against either target by switching one dropdown.
 
 Verified locally: server boots, all public routes answer, validation returns 400, protected
 routes return 401 without a token, unknown routes return 404 JSON.

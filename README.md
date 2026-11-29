@@ -78,8 +78,10 @@ FoundX/
 │       ├── ui.js                # header, toasts, cards, formatting
 │       └── home/browse/item/report/login/register/dashboard/admin.js
 ├── postman/
-│   ├── FoundX.postman_collection.json   # 26 requests with assertions
-│   └── README.md                        # how to run and save evidence
+│   ├── FoundX.postman_collection.json           # 62 requests with assertions
+│   ├── FoundX-Local.postman_environment.json    # localhost:4000
+│   ├── FoundX-Render.postman_environment.json   # deployed URL
+│   └── README.md                                # how to run and save evidence
 ├── scripts/
 │   ├── configure.mjs            # writes .env from your three keys
 │   ├── seed.js                  # demo users + 12 sample items
@@ -352,8 +354,8 @@ Covers: health/database status, item listing, keyword search, invalid enum rejec
 categories, unauthenticated access (401), wrong password (401), invalid registration (400),
 login, profile fetch, logout, and rejection of the revoked token.
 
-**Postman:** import `postman/FoundX.postman_collection.json`, set the `baseUrl` variable and run
-the collection. 26 requests with assertions cover success paths, validation failures,
+**Postman:** import the collection **and** one environment file, pick the environment, then run.
+62 requests with assertions cover success paths, validation failures, ownership and role checks,
 unauthorised access and token revocation — see `postman/README.md`.
 
 ---
