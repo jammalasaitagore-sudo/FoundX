@@ -21,6 +21,7 @@ cloud host.
 | **Phase 2** | Items create / update / delete, status workflow, image upload to Supabase Storage, duplicate-item alerts | ✅ Complete |
 | **Phase 3** | Claims workflow (submit → review → approve/reject), notifications, item auto-status | ✅ Complete |
 | **Phase 4** | Front-end: home, browse/search, item detail, auth pages, report form, user dashboard, admin dashboard + charts | ✅ Complete |
+| **Phase 4.5** | Email notifications over SMTP (welcome, claim, duplicate alerts) | ✅ Complete |
 | Phase 5 | Project report, screenshots, final deployment | ⏳ Next |
 
 **Just want to run it?** [`QUICKSTART.md`](QUICKSTART.md) has the commands in order — install,
@@ -169,7 +170,44 @@ Nine pages, plain HTML5 + CSS3 + ES modules, served by the same Express process:
 Everything is client-side rendered from the REST API with `fetch` + `async/await`, so the pages
 demonstrate modules, DOM manipulation and event handling without any framework or build step.
 
-## 6. API reference
+## 6. Email notifications (SMTP)
+
+Every in-app notification is mirrored to email, and new accounts get a welcome email. Email is
+**optional**: without SMTP settings the app logs `[mail] skipped ...` and carries on, so a demo
+never breaks because of mail.
+
+| Email | Trigger |
+|-------|---------|
+| Welcome | A new account is created |
+| Someone claimed your item | A student submits a claim on your listing |
+| Your claim was approved / rejected | The owner reviews your claim |
+| A similar item was just reported | Duplicate detection matches your listing |
+
+### Configure it
+
+```bash
+node scripts/configure.mjs --smtp smtp.gmail.com 587 you@gmail.com YOUR_APP_PASSWORD
+npm run email:test
+```
+
+`npm run email:test` verifies the connection and sends a real message; `npm run email:test -- other@mail.com`
+sends to a different address. You can also edit the six `SMTP_*` lines in `.env` by hand.
+
+Provider settings:
+
+| Provider | Host | Port | Password |
+|----------|------|------|----------|
+| Gmail | `smtp.gmail.com` | 587 | 16-character **App Password** (2-Step Verification must be on) |
+| Brevo | `smtp-relay.brevo.com` | 587 or 2525 | SMTP key from the dashboard |
+| Mailtrap (testing only) | `sandbox.smtp.mailtrap.io` | 2525 | SMTP credentials from the inbox |
+| Outlook / Microsoft 365 | `smtp.office365.com` | 587 | Account or app password |
+
+> **Deploying on Render:** Render blocks outbound SMTP on ports 25, 465 and 587. Use port
+> **2525** (Brevo, Mailtrap) or switch to an HTTP email API. Locally all ports work.
+
+Also set `PUBLIC_URL` to the deployed URL so links inside emails point at the right place.
+
+## 7. API reference
 
 Base URL: `http://localhost:4000/api`
 
@@ -282,7 +320,7 @@ category or building match, with a `match_score`. Each matched owner receives a
 
 ---
 
-## 7. Database design
+## 8. Database design
 
 | Table | Purpose | Key columns |
 |-------|---------|-------------|
@@ -301,7 +339,7 @@ category or building match, with a `match_score`. Each matched owner receives a
 
 ---
 
-## 8. Testing
+## 9. Testing
 
 ```bash
 npm run smoke        # 12 checks against a running server
@@ -317,7 +355,7 @@ unauthorised access and token revocation — see `postman/README.md`.
 
 ---
 
-## 9. Security measures
+## 10. Security measures
 
 * Passwords never touch our database — Supabase Auth stores bcrypt hashes.
 * `service_role` key only on the server, read from environment variables; `.env` is git-ignored.
@@ -330,7 +368,7 @@ unauthorised access and token revocation — see `postman/README.md`.
 
 ---
 
-## 10. Deployment (Render)
+## 11. Deployment (Render)
 
 The repository ships a `render.yaml` blueprint, so Render configures the service, the start
 command and the health check by itself. See [`docs/DEPLOY.md`](docs/DEPLOY.md) for the
@@ -351,7 +389,7 @@ already contains items; set it to `false` once the data is in place.
 
 ---
 
-## 11. Author
+## 12. Author
 
 **Jammala Saitagore** — B.Tech CSE, Sai University.
 Course: Web Technology and Internet Programming (Academic Year 2026–2027).

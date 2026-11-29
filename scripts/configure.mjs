@@ -29,7 +29,16 @@ async function ask(question, fallback) {
 }
 
 async function main() {
-  let [url, anonKey, secretKey] = process.argv.slice(2);
+  const args = process.argv.slice(2);
+  const smtpIndex = args.indexOf('--smtp');
+
+  // `node scripts/configure.mjs --smtp host port user pass` updates only SMTP.
+  if (smtpIndex !== -1) {
+    const [host, port, user, pass] = args.slice(smtpIndex + 1);
+    return writeSmtpOnly({ host, port, user, pass });
+  }
+
+  let [url, anonKey, secretKey] = args;
 
   console.log('\nFoundX - environment setup\n');
 
@@ -75,6 +84,17 @@ SUPABASE_SERVICE_ROLE_KEY=${secretKey}
 
 SUPABASE_STORAGE_BUCKET=${keep('SUPABASE_STORAGE_BUCKET', 'item-images')}
 MAX_UPLOAD_MB=${keep('MAX_UPLOAD_MB', '5')}
+
+# Public base URL used to build links inside emails
+PUBLIC_URL=${keep('PUBLIC_URL', 'http://localhost:' + keep('PORT', '4000'))}
+
+# SMTP (optional). Leave blank to run without email.
+SMTP_HOST=${keep('SMTP_HOST', '')}
+SMTP_PORT=${keep('SMTP_PORT', '587')}
+SMTP_SECURE=${keep('SMTP_SECURE', 'false')}
+SMTP_USER=${keep('SMTP_USER', '')}
+SMTP_PASS=${keep('SMTP_PASS', '')}
+SMTP_FROM=${keep('SMTP_FROM', '')}
 `;
 
   fs.writeFileSync(envPath, contents, { mode: 0o600 });
@@ -87,6 +107,43 @@ MAX_UPLOAD_MB=${keep('MAX_UPLOAD_MB', '5')}
   console.log('  npm run seed     # creates the demo accounts and 12 sample items');
   console.log('  npm start        # http://localhost:4000/api/health');
   console.log('  npm run smoke    # runs the automated API checks\n');
+}
+
+/** Updates only the SMTP lines, leaving everything else untouched. */
+function writeSmtpOnly({ host, port, user, pass }) {
+  if (!host || !user || !pass) {
+    console.error('\nUsage: node scripts/configure.mjs --smtp <host> <port> <user> <password>');
+    console.error('Example: node scripts/configure.mjs --smtp smtp.gmail.com 587 you@gmail.com abcd efgh ijkl mnop\n');
+    process.exit(1);
+  }
+
+  if (!fs.existsSync(envPath)) {
+    console.error('\nNo .env found. Run the Supabase setup first:\n  node scripts/configure.mjs <url> <publishable> <secret>\n');
+    process.exit(1);
+  }
+
+  let contents = fs.readFileSync(envPath, 'utf8');
+  const setKey = (key, value) => {
+    const pattern = new RegExp(`^${key}=.*$`, 'm');
+    if (pattern.test(contents)) contents = contents.replace(pattern, `${key}=${value}`);
+    else contents += `\n${key}=${value}`;
+  };
+
+  setKey('SMTP_HOST', host);
+  setKey('SMTP_PORT', port || '587');
+  setKey('SMTP_SECURE', String(port) === '465' ? 'true' : 'false');
+  setKey('SMTP_USER', user);
+  setKey('SMTP_PASS', pass);
+  if (!/^SMTP_FROM=/m.test(contents)) setKey('SMTP_FROM', `FoundX <${user}>`);
+
+  fs.writeFileSync(envPath, contents, { mode: 0o600 });
+
+  console.log('\nSMTP settings saved to .env');
+  console.log('  SMTP_HOST : ' + host);
+  console.log('  SMTP_PORT : ' + (port || '587'));
+  console.log('  SMTP_USER : ' + user);
+  console.log('  SMTP_PASS : ' + mask(pass));
+  console.log('\nNext: npm run email:test   (sends a test email to SMTP_USER)\n');
 }
 
 main().catch((error) => {

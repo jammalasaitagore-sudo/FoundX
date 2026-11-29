@@ -94,6 +94,15 @@ Expect `12 passed, 0 failed`.
 
 ---
 
+## 6b. Email (optional)
+
+```bash
+node scripts/configure.mjs --smtp smtp.gmail.com 587 you@gmail.com YOUR_APP_PASSWORD
+npm run email:test
+```
+
+Skip this and the app still works — emails are simply logged instead of sent.
+
 ## 7. Test with Postman
 
 1. Postman → **Import** → **File** → `postman/FoundX.postman_collection.json`.

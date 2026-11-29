@@ -1,6 +1,6 @@
 {
   "name": "foundx",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "private": true,
   "description": "FoundX - Campus Lost and Found Portal (Express REST API + Supabase)",
   "type": "module",
@@ -13,7 +13,8 @@
     "dev": "node --watch src/server.js",
     "seed": "node scripts/seed.js",
     "smoke": "node scripts/smoke-test.js",
-    "configure": "node scripts/configure.mjs"
+    "configure": "node scripts/configure.mjs",
+    "email:test": "node scripts/test-email.js"
   },
   "keywords": [
     "lost-and-found",
@@ -32,6 +33,7 @@
     "helmet": "^7.1.0",
     "morgan": "^1.10.0",
     "multer": "^2.5.0",
+    "nodemailer": "^10.6.1",
     "ws": "^8.23.0",
     "zod": "^4.6.7"
   }

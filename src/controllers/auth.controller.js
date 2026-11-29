@@ -1,6 +1,8 @@
 import { z } from 'zod';
 import { supabaseAdmin, supabasePublic } from '../config/supabase.js';
 import { ApiError, asyncHandler } from '../utils/ApiError.js';
+import { sendMail } from '../utils/mailer.js';
+import { welcomeEmail } from '../utils/email.templates.js';
 
 const passwordRule = z
   .string()
@@ -87,6 +89,10 @@ export const register = asyncHandler(async (req, res) => {
   // The database trigger creates the profile row; read it back.
   const profile = await fetchProfile(created.user.id);
   const session = await issueSession(email, password);
+
+  // Welcome email: best effort, never delays the response.
+  const welcome = welcomeEmail({ name: full_name, email });
+  void sendMail({ to: email, subject: welcome.subject, html: welcome.html, text: welcome.text });
 
   res.status(201).json({
     success: true,

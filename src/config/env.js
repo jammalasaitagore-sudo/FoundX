@@ -19,8 +19,12 @@ if (!/^https:\/\/.+\.supabase\.(co|in)$/.test(process.env.SUPABASE_URL.trim())) 
   console.warn('[FoundX] Warning: SUPABASE_URL does not look like a Supabase project URL.');
 }
 
+const port = Number(process.env.PORT || 4000);
+const smtpPort = Number(process.env.SMTP_PORT || 587);
+const smtpUser = (process.env.SMTP_USER || '').trim();
+
 export const env = {
-  port: Number(process.env.PORT || 4000),
+  port,
   nodeEnv: process.env.NODE_ENV || 'development',
   isProduction: (process.env.NODE_ENV || 'development') === 'production',
   supabaseUrl: process.env.SUPABASE_URL.trim(),
@@ -32,4 +36,19 @@ export const env = {
     .split(',')
     .map((origin) => origin.trim())
     .filter(Boolean),
+
+  // Public base URL, used to build links inside emails.
+  publicUrl: (process.env.PUBLIC_URL || `http://localhost:${port}`).replace(/\/+$/, ''),
+
+  // Optional SMTP. Leave blank to run without email.
+  smtp: {
+    host: (process.env.SMTP_HOST || '').trim(),
+    port: smtpPort,
+    secure:
+      (process.env.SMTP_SECURE || '').toLowerCase() === 'true' || smtpPort === 465,
+    user: smtpUser,
+    pass: (process.env.SMTP_PASS || '').trim(),
+    from: (process.env.SMTP_FROM || '').trim() || `FoundX <${smtpUser || 'no-reply@foundx.local'}>`,
+    replyTo: (process.env.SMTP_REPLY_TO || '').trim() || undefined,
+  },
 };

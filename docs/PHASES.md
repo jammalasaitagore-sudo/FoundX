@@ -146,6 +146,24 @@ Delivered (plain HTML5, CSS3, ES modules — no framework, no build step):
 Verified offline: 29/29 checks — all nine pages and eleven assets return 200, every page loads its
 module, and the three admin endpoints plus `/items/mine` return `401` without a token.
 
+## Phase 4.5 — Email notifications (complete)
+
+* `src/utils/mailer.js` — Nodemailer transport built from `SMTP_*` env vars, pooled, with 10 s
+  timeouts. `sendMail()` never throws: a dead SMTP server cannot fail an API request.
+  Without configuration it logs `[mail] skipped` once and continues.
+* `src/utils/email.templates.js` — welcome and notification templates, inline-styled, with a
+  plain-text fallback and links built from `PUBLIC_URL`.
+* `src/utils/notify.js` — after inserting in-app notifications it looks up each recipient's email
+  once and sends in the background (`void`), so the API response is never delayed by SMTP.
+* Registration sends a welcome email (fire and forget).
+* `npm run email:test` verifies the connection and sends a real message; `configure.mjs --smtp`
+  writes the six settings into `.env` without touching the Supabase values.
+* Documented the Render caveat: outbound 25/465/587 are blocked, so use 2525 or an HTTP API.
+
+Verified offline: mailer reports `not_configured` and skips cleanly, `verifyMailer()` returns a
+readable reason, both templates render with no `undefined` and build absolute links, and the
+`--smtp` command updates `.env` in place while preserving the Supabase keys.
+
 ## Phase 5 — Deliverables
 
 * Postman collection: 10+ requests with saved example responses (success, invalid input,
