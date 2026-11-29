@@ -13,7 +13,7 @@
 
 1. Make sure the server is running (`npm start`) and the database is seeded (`npm run seed`).
 2. Select the collection → **Run** (Collection Runner) → **Run FoundX**.
-3. All 26 requests execute in order and the summary shows **passed / failed** counts.
+3. All 39 requests execute in order and the summary shows **passed / failed** counts.
 
 Order matters: *Login* stores the token used by the protected requests, and *Logout* revokes it
 so the final request can prove the token is dead. The runner executes folders top to bottom, so
@@ -27,13 +27,14 @@ just use the default order.
 | 2. Authentication | 5 | Register, login, refresh, profile read/update |
 | 3. Items | 5 | Retrieval, keyword search, multi-filter + date sort, detail, 404 |
 | 4. Meta | 3 | Categories, buildings, statistics |
-| 5. Invalid input | 6 | 400 validation, unknown category, duplicate email, wrong password, unknown route |
-| 6. Unauthorised access | 3 | 401 without token, 401 with forged token, protected PATCH blocked |
-| 7. Logout | 2 | Session revoked, token rejected afterwards |
+| 5. Items - write | 13 | Create (JSON), duplicate alert, update, invalid update, status transitions, ownership 403, delete, 404 |
+| 6. Invalid input | 6 | 400 validation, unknown category, duplicate email, wrong password, unknown route |
+| 7. Unauthorised access | 3 | 401 without token, 401 with forged token, protected PATCH blocked |
+| 8. Logout | 2 | Session revoked, token rejected afterwards |
 
-That is 26 requests, well past the 8 required test cases, and it covers every category the
-brief asks for: successful requests, invalid input, item retrieval, updates, claim submission
-(Phase 3) and unauthorised access.
+That is 39 requests, well past the 8 required test cases, and it covers every category the
+brief asks for: successful requests, invalid input, item retrieval, updates, unauthorised access
+and claim submission (added with Phase 3).
 
 ## Saving evidence for the report
 
@@ -43,6 +44,14 @@ brief asks for: successful requests, invalid input, item retrieval, updates, cla
   screenshot of the run summary.
 * Add the screenshots to the report's *Testing* section, one per test case, with the request
   name and the status code visible.
+
+## Phase 2 notes
+
+* The create request is plain JSON. To test a photo upload, switch the body to **form-data**,
+  add the same fields, and add a file field named `image` (JPEG, PNG or WebP, under 5 MB).
+* The duplicate-alert request deliberately describes the same object as a seeded listing, so it
+  returns a non-empty `possible_duplicates` array and notifies that owner.
+* The collection deletes what it creates at the end, so it can be run repeatedly.
 
 ## Re-running
 

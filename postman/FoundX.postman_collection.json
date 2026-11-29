@@ -35,6 +35,21 @@
       "key": "userPassword",
       "value": "FoundX@2026",
       "type": "string"
+    },
+    {
+      "key": "userId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "createdItemId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "otherItemId",
+      "value": "",
+      "type": "string"
     }
   ],
   "item": [
@@ -120,7 +135,8 @@
                   "pm.test('returns an access token', () => pm.expect(body.data.access_token).to.be.a('string'));",
                   "pm.test('returns the user profile', () => pm.expect(body.data.user.email).to.eql(pm.collectionVariables.get('userEmail')));",
                   "if (body.data.access_token) { pm.collectionVariables.set('accessToken', body.data.access_token); }",
-                  "if (body.data.refresh_token) { pm.collectionVariables.set('refreshToken', body.data.refresh_token); }"
+                  "if (body.data.refresh_token) { pm.collectionVariables.set('refreshToken', body.data.refresh_token); }",
+                  "if (body.data.user) { pm.collectionVariables.set('userId', body.data.user.id); }"
                 ]
               }
             }
@@ -631,7 +647,553 @@
       ]
     },
     {
-      "name": "5. Invalid input (negative cases)",
+      "name": "5. Items - create, update, status, delete",
+      "item": [
+        {
+          "name": "Create item - found report (JSON)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test('item created with open status', () => pm.expect(body.data.item.status).to.eql('open'));",
+                  "pm.test('owner is the logged-in user', () => pm.expect(body.data.item.owner.id).to.eql(pm.collectionVariables.get('userId')));",
+                  "pm.collectionVariables.set('createdItemId', body.data.item.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/items",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Dell Inspiron laptop bag found near library\",\n  \"description\": \"Found a black Dell laptop bag with a charger and a blue notebook near the library entrance.\",\n  \"listing_type\": \"found\",\n  \"category\": \"electronics\",\n  \"location\": \"Central Library entrance\",\n  \"campus_building\": \"Central Library\",\n  \"event_date\": \"2026-11-27\",\n  \"contact_info\": \"Reply through the claim form\"\n}"
+            },
+            "description": "Multipart also works: send the same fields as form-data plus an optional 'image' file."
+          }
+        },
+        {
+          "name": "Duplicate alert - create a matching lost report",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test('duplicate detection found a match', () => pm.expect(body.data.possible_duplicates.length).to.be.above(0));",
+                  "pm.test('match carries a score', () => pm.expect(body.data.possible_duplicates[0].match_score).to.be.above(0));",
+                  "pm.test('owners were notified', () => pm.expect(body.data.notifications_sent).to.be.at.least(1));",
+                  "pm.collectionVariables.set('duplicateItemId', body.data.item.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/items",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Lost black Dell Inspiron laptop bag with charger\",\n  \"description\": \"I lost my Dell laptop bag with the charger and a blue notebook somewhere in the Central Library.\",\n  \"listing_type\": \"lost\",\n  \"category\": \"electronics\",\n  \"location\": \"Central Library, 2nd floor\",\n  \"campus_building\": \"Central Library\",\n  \"event_date\": \"2026-11-28\"\n}"
+            },
+            "description": "Custom feature: the API compares the new report against recent listings of the opposite type and returns possible matches."
+          }
+        },
+        {
+          "name": "Get the created item",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const item = pm.response.json().data.item;",
+                  "pm.test('title matches what we sent', () => pm.expect(item.title).to.include('Dell Inspiron'));",
+                  "pm.test('category is resolved to a name', () => pm.expect(item.category.name).to.eql('Electronics'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/items/{{createdItemId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items",
+                "{{createdItemId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update the item (owner)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const item = pm.response.json().data.item;",
+                  "pm.test('title was updated', () => pm.expect(item.title).to.include('(updated)'));",
+                  "pm.test('location was updated', () => pm.expect(item.location).to.eql('Central Library, help desk'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/items/{{createdItemId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items",
+                "{{createdItemId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Dell Inspiron laptop bag found near library (updated)\",\n  \"location\": \"Central Library, help desk\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Update with invalid data - future date",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('reports the event_date field', () => pm.expect(JSON.stringify(pm.response.json().error.details)).to.include('event_date'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/items/{{createdItemId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items",
+                "{{createdItemId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"event_date\": \"2030-01-01\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Change status open -> claimed",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('status is claimed', () => pm.expect(pm.response.json().data.item.status).to.eql('claimed'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/items/{{createdItemId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items",
+                "{{createdItemId}}",
+                "status"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"claimed\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Change status claimed -> resolved",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('status is resolved', () => pm.expect(pm.response.json().data.item.status).to.eql('resolved'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/items/{{createdItemId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items",
+                "{{createdItemId}}",
+                "status"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"resolved\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Invalid transition resolved -> claimed",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('explains the allowed transitions', () => pm.expect(pm.response.json().error.message).to.include('Cannot move an item'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/items/{{createdItemId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items",
+                "{{createdItemId}}",
+                "status"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"claimed\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Find another student's listing",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const mine = pm.collectionVariables.get('userId');",
+                  "const other = pm.response.json().data.items.find((i) => i.owner && i.owner.id !== mine);",
+                  "pm.test('found a listing owned by someone else', () => pm.expect(other).to.be.an('object'));",
+                  "if (other) { pm.collectionVariables.set('otherItemId', other.id); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/items",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "50"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update someone else's item -> 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 403', () => pm.response.to.have.status(403));",
+                  "pm.test('error code is forbidden', () => pm.expect(pm.response.json().error.code).to.eql('forbidden'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/items/{{otherItemId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items",
+                "{{otherItemId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Trying to hijack this listing\"\n}"
+            },
+            "description": "Ownership check: only the poster or an admin may modify a listing."
+          }
+        },
+        {
+          "name": "Delete the created item",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('returns the deleted id', () => pm.expect(pm.response.json().data.id).to.eql(pm.collectionVariables.get('createdItemId')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/items/{{createdItemId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items",
+                "{{createdItemId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get the deleted item -> 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/items/{{createdItemId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items",
+                "{{createdItemId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Clean up the duplicate-test item",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/items/{{duplicateItemId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items",
+                "{{duplicateItemId}}"
+              ]
+            },
+            "description": "Keeps the database tidy so the collection can be re-run."
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Invalid input (negative cases)",
       "item": [
         {
           "name": "Invalid item type - type=stolen",
@@ -859,7 +1421,7 @@
       ]
     },
     {
-      "name": "6. Unauthorised access",
+      "name": "7. Unauthorised access",
       "item": [
         {
           "name": "GET /auth/me without a token",
@@ -967,7 +1529,7 @@
       ]
     },
     {
-      "name": "7. Logout and token revocation",
+      "name": "8. Logout and token revocation",
       "item": [
         {
           "name": "Logout (revokes the session)",

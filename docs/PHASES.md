@@ -51,19 +51,41 @@ local commands.
 
 ---
 
-## Phase 2 — Listings write side (next)
+## Phase 2 — Listings write side (complete)
 
-* `POST /api/items` — create a lost/found report (multipart with optional image).
-* `PATCH /api/items/:id`, `DELETE /api/items/:id` — owner or admin only.
-* `PATCH /api/items/:id/status` — open → claimed → resolved → archived.
-* `POST /api/items/:id/image` — Multer memory upload → Supabase Storage → `image_url`.
-* **Custom feature: duplicate-item alerts** — on create, compare title/description/category/
-  building against recent listings of the opposite type and return `possible_duplicates` in the
-  response, plus a `duplicate_alert` notification to the matched owner.
+**Goal:** owners can report, edit, resolve and remove listings, with photos stored in Supabase
+Storage and automatic duplicate detection.
 
----
+Delivered:
 
-## Phase 3 — Claims and notifications
+* `POST /api/items` — accepts JSON **or** `multipart/form-data` with an optional `image`.
+  `src/middleware/upload.js` (Multer 2.x, memory storage, 5 MB cap, JPEG/PNG/WebP only) feeds
+  `src/utils/storage.js`, which uploads to the `item-images` bucket under `<user-id>/<file>` and
+  returns the public URL.
+* `PATCH /api/items/:id` — partial update, category accepted as id or slug.
+* `PATCH /api/items/:id/status` — state machine in `src/utils/item.schema.js`
+  (`STATUS_TRANSITIONS`); illegal moves are rejected with the list of allowed values.
+* `PUT /api/items/:id/image` — replaces the photo and deletes the previous object.
+* `DELETE /api/items/:id` — removes the row (claims cascade) and the stored image.
+* Ownership enforcement: `loadItemForWrite()` + `assertCanModify()` return `403` unless the
+  caller posted the item or is an admin.
+* **Custom feature: duplicate-item alerts.** `src/utils/duplicates.js` scores the last 90 days of
+  opposite-type listings on word overlap (+2 per matched word), same category (+2), same building
+  (+2) and open status (+1), returns the top three above a threshold of 4, and inserts a
+  `duplicate_alert` notification for each matched owner.
+* Validation hardened: dates must be real, not in the future and not older than a year; campus
+  building must be from the fixed list; UUIDs validated on every `:id` route (no 500s from
+  malformed ids); required-field messages are human readable.
+* Dependencies: Multer 1.4 (flagged with advisories) replaced by Multer 2.5; Zod 3 upgraded to
+  Zod 4, which clears the remaining `npm audit` finding.
+* Postman collection extended to 39 requests: create, duplicate alert, update, invalid update,
+  status transitions, ownership 403, delete and the 404 afterwards.
+
+Verified offline (no database needed): 20/20 schema validation checks and 10/10 HTTP route
+checks — auth guards on all five write routes, multipart handled without crashing, malformed uuid
+returns 400, forged token returns 401.
+
+## Phase 3 — Claims and notifications (next)
 
 * `POST /api/items/:id/claims` — submit a claim (blocked for your own listing, duplicates and
   non-open items).

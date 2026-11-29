@@ -9,13 +9,7 @@ import {
   MAX_PAGE_SIZE,
   SORT_OPTIONS,
 } from '../config/constants.js';
-
-const ITEM_SELECT = `
-  id, title, description, listing_type, status, location, campus_building,
-  event_date, image_url, contact_info, views, created_at, updated_at,
-  category:categories (id, name, slug),
-  owner:profiles!items_user_id_fkey (id, full_name, department, roll_number)
-`;
+import { ITEM_SELECT } from '../utils/queries.js';
 
 export const listItemsQuerySchema = z.object({
   q: z.string().trim().max(120).optional(),

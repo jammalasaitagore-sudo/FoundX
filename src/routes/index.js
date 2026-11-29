@@ -14,7 +14,7 @@ router.get('/', (_req, res) => {
   res.json({
     success: true,
     name: 'FoundX API',
-    version: '1.0.0 (Phase 1)',
+    version: '1.1.0 (Phase 2)',
     endpoints: {
       health: 'GET /api/health',
       auth: {
@@ -28,6 +28,11 @@ router.get('/', (_req, res) => {
       items: {
         list: 'GET /api/items?q=&category=&type=&status=&building=&sort=&page=&limit=',
         detail: 'GET /api/items/:id',
+        create: 'POST /api/items (JSON or multipart, optional "image")',
+        update: 'PATCH /api/items/:id',
+        updateStatus: 'PATCH /api/items/:id/status',
+        replaceImage: 'PUT /api/items/:id/image (multipart, field "image")',
+        remove: 'DELETE /api/items/:id',
       },
       meta: {
         categories: 'GET /api/meta/categories',

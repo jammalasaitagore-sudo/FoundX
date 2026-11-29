@@ -18,10 +18,10 @@ cloud host.
 | Phase | Scope | Status |
 |-------|-------|--------|
 | **Phase 1** | Repository scaffold, Express app, Supabase schema + RLS + storage, categories seed, authentication API, items read/search API, health check | ✅ Complete |
-| Phase 2 | Items create / update / delete, image upload to Supabase Storage, duplicate-item alerts | ⏳ Next |
-| Phase 3 | Claims workflow (submit → review → approve/reject), notifications, item status transitions | ⏳ |
+| **Phase 2** | Items create / update / delete, status workflow, image upload to Supabase Storage, duplicate-item alerts | ✅ Complete |
+| Phase 3 | Claims workflow (submit → review → approve/reject), notifications | ⏳ Next |
 | Phase 4 | Front-end: home, browse/search, item detail, auth pages, user dashboard, admin dashboard + charts | ⏳ |
-| Phase 5 | Report draft, README polish, final deployment | ⏳ (Postman collection already included: 26 requests) |
+| Phase 5 | Report draft, README polish, final deployment | ⏳ (Postman collection already included: 39 requests) |
 
 **Just want to run it?** [`QUICKSTART.md`](QUICKSTART.md) has the commands in order — install,
 write `.env` with one command, seed, start, test in Postman, push.
@@ -177,6 +177,18 @@ All responses share one shape:
 | GET | `/items` | – | `q, category, type(lost\|found), status, location, building, sort(newest\|oldest\|event_date_desc\|event_date_asc), page, limit` |
 | GET | `/items/:id` | – | returns one item, increments `views`, adds `claim_count` |
 
+### Items (write — owner or admin)
+
+| Method | Endpoint | Body | Notes |
+|--------|----------|------|-------|
+| POST | `/items` | JSON **or** `multipart/form-data` with an optional `image` file | Creates a report. Responds with `possible_duplicates` (custom feature) |
+| PATCH | `/items/:id` | any of `title, description, listing_type, category, location, campus_building, event_date, contact_info` | Partial update |
+| PATCH | `/items/:id/status` | `status`, optional `note` | Enforces transitions: open → claimed/resolved/archived, claimed → open/resolved/archived, resolved → open/archived, archived → open |
+| PUT | `/items/:id/image` | `multipart/form-data`, field `image` | Replaces the photo and deletes the old object from Storage |
+| DELETE | `/items/:id` | – | Deletes the item, its claims (cascade) and its image |
+
+Every write route checks ownership: the poster or an administrator, otherwise `403`.
+
 ### Meta
 
 | Method | Endpoint | Auth | Description |
@@ -196,6 +208,24 @@ curl -X POST http://localhost:4000/api/auth/login \
   -H "Content-Type: application/json" \
   -d '{"email":"sai.tagore@foundx.edu","password":"FoundX@2026"}'
 ```
+
+```bash
+# create a listing with a photo (multipart)
+curl -X POST http://localhost:4000/api/items \
+  -H "Authorization: Bearer $TOKEN" \
+  -F "title=Blue water bottle found in the canteen" \
+  -F "description=Found a blue Milton bottle on the canteen table after lunch." \
+  -F "listing_type=found" \
+  -F "category=bottles" \
+  -F "location=Canteen / Food Court" \
+  -F "campus_building=Canteen / Food Court" \
+  -F "event_date=2026-11-28" \
+  -F "image=@bottle.jpg"
+```
+
+The response includes `possible_duplicates`: recent listings of the opposite type whose wording,
+category or building match, with a `match_score`. Each matched owner receives a
+`duplicate_alert` notification.
 
 ---
 
