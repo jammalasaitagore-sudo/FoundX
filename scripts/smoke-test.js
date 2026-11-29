@@ -92,6 +92,17 @@ async function main() {
 }
 
 main().catch((error) => {
-  console.error('Smoke test could not run:', error.message);
+  const code = error?.cause?.code || error?.code;
+  const refused = code === 'ECONNREFUSED' || /ECONNREFUSED|fetch failed/i.test(error?.message || '');
+
+  if (refused) {
+    console.error(`\nNo server is listening at ${BASE_URL}.`);
+    console.error('Start it in one terminal and leave it running:');
+    console.error('    npm start');
+    console.error('then run the smoke test in a second terminal.\n');
+  } else {
+    console.error('Smoke test could not run:', error.message);
+  }
+
   process.exit(1);
 });
