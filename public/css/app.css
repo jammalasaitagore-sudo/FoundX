@@ -393,8 +393,8 @@ td.actions { white-space: nowrap; }
 .bar-chart { display: flex; flex-direction: column; gap: 0.6rem; }
 .bar-row { display: grid; grid-template-columns: 130px 1fr 40px; gap: 0.6rem; align-items: center; font-size: 0.85rem; }
 .bar-row .bar-label { color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.bar-row .bar-track { background: #eef2f7; border-radius: 999px; height: 10px; overflow: hidden; }
-.bar-row .bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--brand), var(--accent)); transition: width 0.5s ease; }
+.bar-row .bar-track { display: block; background: #eef2f7; border-radius: 999px; height: 10px; overflow: hidden; }
+.bar-row .bar-fill { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--brand), var(--accent)); transition: width 0.5s ease; }
 .bar-row .bar-value { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
 
 .spark { display: flex; align-items: flex-end; gap: 0.4rem; height: 110px; margin-top: 0.5rem; }
