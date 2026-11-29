@@ -2,10 +2,116 @@
   "info": {
     "_postman_id": "7b1f9c2a-4d3e-4a6b-9f21-foundx0001",
     "name": "FoundX - Campus Lost and Found API",
-    "description": "Phase 1-4 API tests for the FoundX Campus Lost and Found Portal.\n\nHOW TO USE\n1. Import this collection AND FoundX.postman_environment.json (both files, File -> Import).\n2. Top-right of Postman, select the environment 'FoundX - Local' (or 'FoundX - Render').\n3. Run the collection with the Collection Runner.\n\nAll values (baseUrl, demo credentials, tokens, ids) live in the environment, so you can switch between localhost and the deployed URL without touching the requests. Login stores the access token automatically; Logout revokes it on purpose so the last request proves it is dead.\n\nDemo accounts are created by `npm run seed` (password FoundX@2026):\n  sai.tagore@foundx.edu (student)   ananya.rao@foundx.edu (student)\n  vikram.nair@foundx.edu (student)  admin@foundx.edu (admin)",
+    "description": "FoundX - Campus Lost and Found API. 62 requests, 92 assertions.\n\nBEFORE YOU RUN\n1. Import this collection AND one environment file (FoundX-Local or FoundX-Render).\n2. Select that environment in the top-right dropdown. In the Collection Runner there is a separate 'Environment' selector - set it there too, it defaults to 'none'.\n3. Start the server (npm start) if you are using FoundX - Local.\n\nIf baseUrl is missing, every request fails with 'No response' - the collection now stops with an explicit message telling you to pick an environment.\n\nDemo accounts (npm run seed, password FoundX@2026):\n  sai.tagore@foundx.edu   ananya.rao@foundx.edu   vikram.nair@foundx.edu   admin@foundx.edu",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
-  "variable": [],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:4000",
+      "type": "default"
+    },
+    {
+      "key": "userEmail",
+      "value": "sai.tagore@foundx.edu",
+      "type": "default"
+    },
+    {
+      "key": "userPassword",
+      "value": "FoundX@2026",
+      "type": "default"
+    },
+    {
+      "key": "secondUserEmail",
+      "value": "ananya.rao@foundx.edu",
+      "type": "default"
+    },
+    {
+      "key": "secondUserPassword",
+      "value": "FoundX@2026",
+      "type": "default"
+    },
+    {
+      "key": "adminEmail",
+      "value": "admin@foundx.edu",
+      "type": "default"
+    },
+    {
+      "key": "adminPassword",
+      "value": "FoundX@2026",
+      "type": "default"
+    },
+    {
+      "key": "accessToken",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "refreshToken",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "secondToken",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "adminToken",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "userId",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "secondUserId",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "adminUserId",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "itemId",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "createdItemId",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "otherItemId",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "duplicateItemId",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "claimId",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "claimTargetItemId",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "newUserEmail",
+      "value": "",
+      "type": "default"
+    }
+  ],
   "item": [
     {
       "name": "1. Health & index",
@@ -31,14 +137,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/health",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "health"
-              ]
+              "raw": "{{baseUrl}}/api/health"
             },
             "description": "Returns the API status and whether Supabase Postgres is reachable."
           }
@@ -61,13 +160,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api"
-              ]
+              "raw": "{{baseUrl}}/api"
             }
           }
         }
@@ -108,15 +201,7 @@
               "raw": "{\n  \"email\": \"{{userEmail}}\",\n  \"password\": \"{{userPassword}}\"\n}"
             },
             "url": {
-              "raw": "{{baseUrl}}/api/auth/login",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "auth",
-                "login"
-              ]
+              "raw": "{{baseUrl}}/api/auth/login"
             },
             "description": "Run this first. The test script stores the token in the collection variable `accessToken`."
           }
@@ -146,15 +231,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/auth/me",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "auth",
-                "me"
-              ]
+              "raw": "{{baseUrl}}/api/auth/me"
             }
           }
         },
@@ -191,15 +268,7 @@
               "raw": "{\n  \"phone\": \"+91 98765 43210\"\n}"
             },
             "url": {
-              "raw": "{{baseUrl}}/api/auth/me",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "auth",
-                "me"
-              ]
+              "raw": "{{baseUrl}}/api/auth/me"
             }
           }
         },
@@ -233,15 +302,7 @@
               "raw": "{\n  \"full_name\": \"Postman Tester\",\n  \"email\": \"postman.tester.{{$timestamp}}@foundx.edu\",\n  \"password\": \"FoundX@2026\",\n  \"roll_number\": \"23BCS9999\",\n  \"department\": \"B.Tech CSE\",\n  \"phone\": \"+91 91234 56789\"\n}"
             },
             "url": {
-              "raw": "{{baseUrl}}/api/auth/register",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "auth",
-                "register"
-              ]
+              "raw": "{{baseUrl}}/api/auth/register"
             },
             "description": "The email uses Postman's dynamic {{$timestamp}} so the request can be re-run without hitting the duplicate-email check."
           }
@@ -273,15 +334,7 @@
               "raw": "{\n  \"refresh_token\": \"{{refreshToken}}\"\n}"
             },
             "url": {
-              "raw": "{{baseUrl}}/api/auth/refresh",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "auth",
-                "refresh"
-              ]
+              "raw": "{{baseUrl}}/api/auth/refresh"
             }
           }
         },
@@ -315,15 +368,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/auth/login",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "auth",
-                "login"
-              ]
+              "raw": "{{baseUrl}}/api/auth/login"
             },
             "body": {
               "mode": "raw",
@@ -362,28 +407,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/items?page=1&limit=5&sort=newest",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "items"
-              ],
-              "query": [
-                {
-                  "key": "page",
-                  "value": "1"
-                },
-                {
-                  "key": "limit",
-                  "value": "5"
-                },
-                {
-                  "key": "sort",
-                  "value": "newest"
-                }
-              ]
+              "raw": "{{baseUrl}}/api/items?page=1&limit=5&sort=newest"
             }
           }
         },
@@ -412,20 +436,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/items?q=wallet",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "items"
-              ],
-              "query": [
-                {
-                  "key": "q",
-                  "value": "wallet"
-                }
-              ]
+              "raw": "{{baseUrl}}/api/items?q=wallet"
             }
           }
         },
@@ -458,32 +469,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/items?type=found&category=documents&building=Central%20Library&sort=event_date_desc",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "items"
-              ],
-              "query": [
-                {
-                  "key": "type",
-                  "value": "found"
-                },
-                {
-                  "key": "category",
-                  "value": "documents"
-                },
-                {
-                  "key": "building",
-                  "value": "Central Library"
-                },
-                {
-                  "key": "sort",
-                  "value": "event_date_desc"
-                }
-              ]
+              "raw": "{{baseUrl}}/api/items?type=found&category=documents&building=Central%20Library&sort=event_date_desc"
             }
           }
         },
@@ -507,15 +493,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/items/{{itemId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "items",
-                "{{itemId}}"
-              ]
+              "raw": "{{baseUrl}}/api/items/{{itemId}}"
             }
           }
         },
@@ -537,15 +515,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/items/00000000-0000-0000-0000-000000000000",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "items",
-                "00000000-0000-0000-0000-000000000000"
-              ]
+              "raw": "{{baseUrl}}/api/items/00000000-0000-0000-0000-000000000000"
             }
           }
         }
@@ -572,15 +542,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/meta/categories",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "meta",
-                "categories"
-              ]
+              "raw": "{{baseUrl}}/api/meta/categories"
             }
           }
         },
@@ -602,15 +564,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/meta/buildings",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "meta",
-                "buildings"
-              ]
+              "raw": "{{baseUrl}}/api/meta/buildings"
             }
           }
         },
@@ -633,15 +587,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/meta/stats",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "meta",
-                "stats"
-              ]
+              "raw": "{{baseUrl}}/api/meta/stats"
             }
           }
         }
@@ -680,14 +626,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/items",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "items"
-              ]
+              "raw": "{{baseUrl}}/api/items"
             },
             "body": {
               "mode": "raw",
@@ -727,14 +666,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/items",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "items"
-              ]
+              "raw": "{{baseUrl}}/api/items"
             },
             "body": {
               "mode": "raw",
@@ -768,15 +700,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/items/{{createdItemId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "items",
-                "{{createdItemId}}"
-              ]
+              "raw": "{{baseUrl}}/api/items/{{createdItemId}}"
             }
           }
         },
@@ -809,15 +733,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/items/{{createdItemId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "items",
-                "{{createdItemId}}"
-              ]
+              "raw": "{{baseUrl}}/api/items/{{createdItemId}}"
             },
             "body": {
               "mode": "raw",
@@ -852,15 +768,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/items/{{createdItemId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "items",
-                "{{createdItemId}}"
-              ]
+              "raw": "{{baseUrl}}/api/items/{{createdItemId}}"
             },
             "body": {
               "mode": "raw",
@@ -895,16 +803,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/items/{{createdItemId}}/status",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "items",
-                "{{createdItemId}}",
-                "status"
-              ]
+              "raw": "{{baseUrl}}/api/items/{{createdItemId}}/status"
             },
             "body": {
               "mode": "raw",
@@ -939,16 +838,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/items/{{createdItemId}}/status",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "items",
-                "{{createdItemId}}",
-                "status"
-              ]
+              "raw": "{{baseUrl}}/api/items/{{createdItemId}}/status"
             },
             "body": {
               "mode": "raw",
@@ -983,16 +873,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/items/{{createdItemId}}/status",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "items",
-                "{{createdItemId}}",
-                "status"
-              ]
+              "raw": "{{baseUrl}}/api/items/{{createdItemId}}/status"
             },
             "body": {
               "mode": "raw",
@@ -1026,20 +907,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/items",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "items"
-              ],
-              "query": [
-                {
-                  "key": "limit",
-                  "value": "50"
-                }
-              ]
+              "raw": "{{baseUrl}}/api/items"
             }
           }
         },
@@ -1070,15 +938,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/items/{{otherItemId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "items",
-                "{{otherItemId}}"
-              ]
+              "raw": "{{baseUrl}}/api/items/{{otherItemId}}"
             },
             "body": {
               "mode": "raw",
@@ -1110,15 +970,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/items/{{createdItemId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "items",
-                "{{createdItemId}}"
-              ]
+              "raw": "{{baseUrl}}/api/items/{{createdItemId}}"
             }
           }
         },
@@ -1144,15 +996,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/items/{{createdItemId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "items",
-                "{{createdItemId}}"
-              ]
+              "raw": "{{baseUrl}}/api/items/{{createdItemId}}"
             }
           }
         },
@@ -1178,15 +1022,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/items/{{duplicateItemId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "items",
-                "{{duplicateItemId}}"
-              ]
+              "raw": "{{baseUrl}}/api/items/{{duplicateItemId}}"
             },
             "description": "Keeps the database tidy so the collection can be re-run."
           }
@@ -1223,14 +1059,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/items",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "items"
-              ]
+              "raw": "{{baseUrl}}/api/items"
             },
             "body": {
               "mode": "raw",
@@ -1268,15 +1097,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/auth/login",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "auth",
-                "login"
-              ]
+              "raw": "{{baseUrl}}/api/auth/login"
             },
             "body": {
               "mode": "raw",
@@ -1314,16 +1135,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/items/{{claimTargetItemId}}/claims",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "items",
-                "{{claimTargetItemId}}",
-                "claims"
-              ]
+              "raw": "{{baseUrl}}/api/items/{{claimTargetItemId}}/claims"
             },
             "body": {
               "mode": "raw",
@@ -1358,16 +1170,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/items/{{claimTargetItemId}}/claims",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "items",
-                "{{claimTargetItemId}}",
-                "claims"
-              ]
+              "raw": "{{baseUrl}}/api/items/{{claimTargetItemId}}/claims"
             },
             "body": {
               "mode": "raw",
@@ -1402,16 +1205,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/items/{{claimTargetItemId}}/claims",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "items",
-                "{{claimTargetItemId}}",
-                "claims"
-              ]
+              "raw": "{{baseUrl}}/api/items/{{claimTargetItemId}}/claims"
             },
             "body": {
               "mode": "raw",
@@ -1443,15 +1237,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/claims/mine",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "claims",
-                "mine"
-              ]
+              "raw": "{{baseUrl}}/api/claims/mine"
             }
           }
         },
@@ -1479,15 +1265,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/claims/received",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "claims",
-                "received"
-              ]
+              "raw": "{{baseUrl}}/api/claims/received"
             }
           }
         },
@@ -1518,16 +1296,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/claims/{{claimId}}/status",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "claims",
-                "{{claimId}}",
-                "status"
-              ]
+              "raw": "{{baseUrl}}/api/claims/{{claimId}}/status"
             },
             "body": {
               "mode": "raw",
@@ -1564,16 +1333,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/claims/{{claimId}}/status",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "claims",
-                "{{claimId}}",
-                "status"
-              ]
+              "raw": "{{baseUrl}}/api/claims/{{claimId}}/status"
             },
             "body": {
               "mode": "raw",
@@ -1604,15 +1364,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/items/{{claimTargetItemId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "items",
-                "{{claimTargetItemId}}"
-              ]
+              "raw": "{{baseUrl}}/api/items/{{claimTargetItemId}}"
             }
           }
         },
@@ -1643,16 +1395,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/claims/{{claimId}}/status",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "claims",
-                "{{claimId}}",
-                "status"
-              ]
+              "raw": "{{baseUrl}}/api/claims/{{claimId}}/status"
             },
             "body": {
               "mode": "raw",
@@ -1684,14 +1427,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/notifications",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "notifications"
-              ]
+              "raw": "{{baseUrl}}/api/notifications"
             }
           }
         },
@@ -1719,14 +1455,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/notifications",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "notifications"
-              ]
+              "raw": "{{baseUrl}}/api/notifications"
             }
           }
         },
@@ -1753,15 +1482,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/notifications/unread-count",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "notifications",
-                "unread-count"
-              ]
+              "raw": "{{baseUrl}}/api/notifications/unread-count"
             }
           }
         },
@@ -1787,15 +1508,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/notifications/read-all",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "notifications",
-                "read-all"
-              ]
+              "raw": "{{baseUrl}}/api/notifications/read-all"
             }
           }
         },
@@ -1822,15 +1535,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/notifications/unread-count",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "notifications",
-                "unread-count"
-              ]
+              "raw": "{{baseUrl}}/api/notifications/unread-count"
             }
           }
         },
@@ -1856,15 +1561,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/items/{{claimTargetItemId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "items",
-                "{{claimTargetItemId}}"
-              ]
+              "raw": "{{baseUrl}}/api/items/{{claimTargetItemId}}"
             }
           }
         }
@@ -1900,15 +1597,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/admin/stats",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "admin",
-                "stats"
-              ]
+              "raw": "{{baseUrl}}/api/admin/stats"
             }
           }
         },
@@ -1935,15 +1624,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/admin/users?limit=10",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "admin",
-                "users?limit=10"
-              ]
+              "raw": "{{baseUrl}}/api/admin/users?limit=10"
             }
           }
         },
@@ -1970,14 +1651,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/claims?limit=10",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "claims?limit=10"
-              ]
+              "raw": "{{baseUrl}}/api/claims?limit=10"
             }
           }
         },
@@ -2004,15 +1678,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/admin/stats",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "admin",
-                "stats"
-              ]
+              "raw": "{{baseUrl}}/api/admin/stats"
             },
             "description": "Role-based access control: the student token is valid but not an administrator."
           }
@@ -2044,17 +1710,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/admin/items/{{itemId}}/status",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "admin",
-                "items",
-                "{{itemId}}",
-                "status"
-              ]
+              "raw": "{{baseUrl}}/api/admin/items/{{itemId}}/status"
             },
             "body": {
               "mode": "raw",
@@ -2087,20 +1743,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/items?type=stolen",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "items"
-              ],
-              "query": [
-                {
-                  "key": "type",
-                  "value": "stolen"
-                }
-              ]
+              "raw": "{{baseUrl}}/api/items?type=stolen"
             }
           }
         },
@@ -2122,20 +1765,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/items?category=teleporters",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "items"
-              ],
-              "query": [
-                {
-                  "key": "category",
-                  "value": "teleporters"
-                }
-              ]
+              "raw": "{{baseUrl}}/api/items?category=teleporters"
             }
           }
         },
@@ -2171,15 +1801,7 @@
               "raw": "{\n  \"full_name\": \"X\",\n  \"email\": \"not-an-email\",\n  \"password\": \"123\"\n}"
             },
             "url": {
-              "raw": "{{baseUrl}}/api/auth/register",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "auth",
-                "register"
-              ]
+              "raw": "{{baseUrl}}/api/auth/register"
             }
           }
         },
@@ -2210,15 +1832,7 @@
               "raw": "{\n  \"email\": \"{{userEmail}}\",\n  \"password\": \"definitely-wrong\"\n}"
             },
             "url": {
-              "raw": "{{baseUrl}}/api/auth/login",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "auth",
-                "login"
-              ]
+              "raw": "{{baseUrl}}/api/auth/login"
             }
           }
         },
@@ -2249,15 +1863,7 @@
               "raw": "{\n  \"full_name\": \"Duplicate Tester\",\n  \"email\": \"{{userEmail}}\",\n  \"password\": \"FoundX@2026\"\n}"
             },
             "url": {
-              "raw": "{{baseUrl}}/api/auth/register",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "auth",
-                "register"
-              ]
+              "raw": "{{baseUrl}}/api/auth/register"
             }
           }
         },
@@ -2279,14 +1885,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/does-not-exist",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "does-not-exist"
-              ]
+              "raw": "{{baseUrl}}/api/does-not-exist"
             }
           }
         }
@@ -2313,15 +1912,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/auth/me",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "auth",
-                "me"
-              ]
+              "raw": "{{baseUrl}}/api/auth/me"
             }
           }
         },
@@ -2348,15 +1939,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/auth/me",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "auth",
-                "me"
-              ]
+              "raw": "{{baseUrl}}/api/auth/me"
             }
           }
         },
@@ -2386,15 +1969,7 @@
               "raw": "{\n  \"full_name\": \"Hacker\"\n}"
             },
             "url": {
-              "raw": "{{baseUrl}}/api/auth/me",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "auth",
-                "me"
-              ]
+              "raw": "{{baseUrl}}/api/auth/me"
             }
           }
         }
@@ -2426,15 +2001,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/auth/logout",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "auth",
-                "logout"
-              ]
+              "raw": "{{baseUrl}}/api/auth/logout"
             }
           }
         },
@@ -2461,19 +2028,29 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/auth/me",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "auth",
-                "me"
-              ]
+              "raw": "{{baseUrl}}/api/auth/me"
             }
           }
         }
       ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Fail fast with a readable message instead of 'No response' on every request.",
+          "const baseUrl = pm.variables.get('baseUrl');",
+          "if (!baseUrl || String(baseUrl).includes('{{')) {",
+          "    throw new Error('baseUrl is not set. Select the \"FoundX - Local\" or \"FoundX - Render\" environment in the top-right dropdown (or in the Runner), then run again.');",
+          "}",
+          "if (!/^https?:\\/\\//.test(String(baseUrl))) {",
+          "    throw new Error('baseUrl must start with http:// or https://. Current value: ' + baseUrl);",
+          "}"
+        ]
+      }
     }
   ]
 }
