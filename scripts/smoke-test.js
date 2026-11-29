@@ -17,15 +17,47 @@ const PASSWORD = process.env.SMOKE_PASSWORD || 'FoundX@2026';
 let passed = 0;
 let failed = 0;
 
-async function call(method, path, { body, token } = {}) {
-  const res = await fetch(`${BASE_URL}${path}`, {
-    method,
-    headers: {
-      'Content-Type': 'application/json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    },
-    ...(body ? { body: JSON.stringify(body) } : {}),
-  });
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+const RETRYABLE = new Set([
+  'ECONNRESET',
+  'ETIMEDOUT',
+  'EPIPE',
+  'EAI_AGAIN',
+  'UND_ERR_SOCKET',
+  'UND_ERR_CONNECT_TIMEOUT',
+  'UND_ERR_HEADERS_TIMEOUT',
+  'UND_ERR_BODY_TIMEOUT',
+]);
+
+async function call(method, path, { body, token } = {}, attempt = 1) {
+  let res;
+
+  try {
+    res = await fetch(`${BASE_URL}${path}`, {
+      method,
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      ...(body ? { body: JSON.stringify(body) } : {}),
+    });
+  } catch (error) {
+    const code = error?.cause?.code || error?.code || '';
+
+    // A sleeping free instance or a dropped keep-alive socket is worth one retry.
+    if (attempt === 1 && (RETRYABLE.has(code) || /fetch failed/i.test(error.message))) {
+      console.log(`  ...   ${method} ${path} failed (${code || 'network error'}), retrying once`);
+      await sleep(2000);
+      return call(method, path, { body, token }, 2);
+    }
+
+    const wrapped = new Error(`${method} ${path} - ${code || error.message}`);
+    wrapped.code = code;
+    wrapped.cause = error;
+    throw wrapped;
+  }
+
   let json = null;
   try {
     json = await res.json();
@@ -98,17 +130,23 @@ async function main() {
 }
 
 main().catch((error) => {
-  const code = error?.cause?.code || error?.code;
-  const refused = code === 'ECONNREFUSED' || /ECONNREFUSED|fetch failed/i.test(error?.message || '');
+  const code = error?.code || error?.cause?.cause?.code || error?.cause?.code || '';
 
-  if (refused) {
-    console.error(`\nNo server is listening at ${BASE_URL}.`);
-    console.error('Start it in one terminal and leave it running:');
-    console.error('    npm start');
-    console.error('then run the smoke test in a second terminal.\n');
-  } else {
-    console.error('Smoke test could not run:', error.message);
+  if (code === 'ECONNREFUSED') {
+    console.error(`\nNothing is listening at ${BASE_URL}.`);
+    console.error('Locally, start the server in another terminal first:');
+    console.error('    npm start\n');
+    process.exit(1);
   }
 
+  if (code === 'ENOTFOUND' || code === 'EAI_AGAIN') {
+    console.error(`\nCannot resolve ${BASE_URL}. Check the URL for typos.\n`);
+    process.exit(1);
+  }
+
+  console.error(`\nThe smoke test stopped part-way: ${error.message}`);
+  console.error('That is usually a dropped connection or a sleeping free instance, not a bug.');
+  console.error('Wait a few seconds and run it again - the checks that passed above are real.');
+  console.error(`If it keeps happening, check the URL (${BASE_URL}) for typos and try /api/health in a browser.\n`);
   process.exit(1);
 });
