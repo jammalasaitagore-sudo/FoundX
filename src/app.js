@@ -68,17 +68,32 @@ app.use(
 app.get('/api/health', async (_req, res) => {
   const startedAt = Date.now();
   let database = 'unreachable';
+  let detail;
 
-  try {
-    const probe = supabaseAdmin
-      .from('categories')
-      .select('id', { head: true, count: 'exact' })
-      .limit(1)
-      .abortSignal(AbortSignal.timeout(5000));
-    const { error } = await probe;
-    database = error ? 'error' : 'connected';
-  } catch {
-    database = 'error';
+  // A cold connection to a remote Postgres can take a second or two, so the
+  // probe retries once (4s each). A plain `select id limit 1` avoids an
+  // exact-count round trip. Healthy responses return in a few hundred ms.
+  for (let attempt = 1; attempt <= 2; attempt += 1) {
+    try {
+      const { error } = await supabaseAdmin
+        .from('categories')
+        .select('id')
+        .limit(1)
+        .abortSignal(AbortSignal.timeout(4000));
+
+      if (!error) {
+        database = 'connected';
+        detail = undefined;
+        break;
+      }
+      database = 'error';
+      detail = error.message;
+    } catch (error) {
+      database = 'error';
+      detail = error?.name === 'AbortError' || /abort/i.test(error?.message ?? '')
+        ? 'Database did not answer within 4s (cold connection or slow network)'
+        : error?.message ?? 'Unknown database error';
+    }
   }
 
   res.status(database === 'connected' ? 200 : 503).json({
@@ -89,6 +104,7 @@ app.get('/api/health', async (_req, res) => {
       version: '1.4.0',
       environment: env.nodeEnv,
       database,
+      ...(detail ? { database_error: detail } : {}),
       latency_ms: Date.now() - startedAt,
       timestamp: new Date().toISOString(),
     },

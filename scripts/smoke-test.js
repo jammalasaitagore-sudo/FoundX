@@ -49,7 +49,13 @@ async function main() {
   console.log(`\nFoundX smoke test against ${BASE_URL}\n`);
 
   const health = await call('GET', '/api/health');
-  check('GET /api/health returns 200 and db connected', health.status === 200 && health.json?.data?.database === 'connected', `status ${health.status}`);
+  check(
+    'GET /api/health returns 200 and db connected',
+    health.status === 200 && health.json?.data?.database === 'connected',
+    health.status === 200
+      ? `status ${health.status}, ${health.json?.data?.latency_ms}ms`
+      : `status ${health.status} - ${health.json?.data?.database_error ?? 'no detail returned'}`,
+  );
 
   const items = await call('GET', '/api/items?limit=5');
   check('GET /api/items returns a list', items.status === 200 && Array.isArray(items.json?.data?.items), `count ${items.json?.data?.pagination?.total}`);
