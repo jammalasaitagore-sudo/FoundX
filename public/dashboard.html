@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>My dashboard — FoundX</title>
+    <link rel="stylesheet" href="/css/app.css" />
+  </head>
+  <body>
+    <header id="app-header"></header>
+
+    <main class="container mt-3">
+      <div class="row-between mb-2">
+        <div>
+          <h1 class="mt-0" id="welcome">My dashboard</h1>
+          <p class="muted mt-0" id="subtitle" style="margin-bottom: 0">Loading your activity...</p>
+        </div>
+        <a class="btn btn-soft" href="/report.html">+ Report an item</a>
+      </div>
+
+      <div class="stat-grid mb-2" id="summary"></div>
+
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-tab="listings" role="tab">My listings</button>
+        <button class="tab" data-tab="claims" role="tab">My claims</button>
+        <button class="tab" data-tab="received" role="tab">
+          Claims received <span id="pending-badge"></span>
+        </button>
+        <button class="tab" data-tab="notifications" role="tab">
+          Notifications <span id="unread-badge"></span>
+        </button>
+      </div>
+
+      <section id="tab-listings" class="tab-panel"></section>
+      <section id="tab-claims" class="tab-panel hidden"></section>
+      <section id="tab-received" class="tab-panel hidden"></section>
+      <section id="tab-notifications" class="tab-panel hidden"></section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container row-between">
+        <span>FoundX — Campus Lost and Found Portal · Sai University</span>
+        <span id="api-state"></span>
+      </div>
+    </footer>
+
+    <script type="module" src="/js/dashboard.js"></script>
+  </body>
+</html>

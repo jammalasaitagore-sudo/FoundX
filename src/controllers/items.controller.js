@@ -108,6 +108,56 @@ export const listItems = asyncHandler(async (req, res) => {
   });
 });
 
+/** GET /api/items/mine - the signed-in user's own listings (dashboard) */
+export const listMyItems = asyncHandler(async (req, res) => {
+  const page = Number(req.query.page ?? 1);
+  const limit = Math.min(Number(req.query.limit ?? 20), 50);
+  const status = req.query.status;
+
+  let query = supabaseAdmin
+    .from('items')
+    .select(ITEM_SELECT, { count: 'exact' })
+    .eq('user_id', req.user.id)
+    .order('created_at', { ascending: false });
+
+  if (status) query = query.eq('status', status);
+
+  const from = (page - 1) * limit;
+  const { data, error, count } = await query.range(from, from + limit - 1);
+  if (error) throw new ApiError(500, error.message, 'items_query_failed');
+
+  // Claim counts per listing, so the dashboard can show "3 claims waiting".
+  const ids = (data ?? []).map((item) => item.id);
+  let claimCounts = new Map();
+  if (ids.length) {
+    const { data: claims } = await supabaseAdmin
+      .from('claims')
+      .select('item_id, status')
+      .in('item_id', ids);
+    claimCounts = (claims ?? []).reduce((map, claim) => {
+      const entry = map.get(claim.item_id) ?? { total: 0, pending: 0 };
+      entry.total += 1;
+      if (claim.status === 'pending') entry.pending += 1;
+      map.set(claim.item_id, entry);
+      return map;
+    }, new Map());
+  }
+
+  const items = (data ?? []).map((item) => ({
+    ...item,
+    claim_count: claimCounts.get(item.id)?.total ?? 0,
+    pending_claims: claimCounts.get(item.id)?.pending ?? 0,
+  }));
+
+  res.json({
+    success: true,
+    data: {
+      items,
+      pagination: { page, limit, total: count ?? 0, total_pages: Math.max(1, Math.ceil((count ?? 0) / limit)) },
+    },
+  });
+});
+
 /** GET /api/items/:id */
 export const getItem = asyncHandler(async (req, res) => {
   const { id } = req.params;

@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import adminRoutes from './admin.routes.js';
 import authRoutes from './auth.routes.js';
 import claimRoutes from './claims.routes.js';
 import itemRoutes from './items.routes.js';
@@ -12,13 +13,14 @@ router.use('/items', itemRoutes);
 router.use('/meta', metaRoutes);
 router.use('/claims', claimRoutes);
 router.use('/notifications', notificationRoutes);
+router.use('/admin', adminRoutes);
 
 /** Route index - handy during the viva demo. */
 router.get('/', (_req, res) => {
   res.json({
     success: true,
     name: 'FoundX API',
-    version: '1.2.0 (Phase 3)',
+    version: '1.3.0 (Phase 4)',
     endpoints: {
       health: 'GET /api/health',
       auth: {
@@ -38,6 +40,7 @@ router.get('/', (_req, res) => {
         replaceImage: 'PUT /api/items/:id/image (multipart, field "image")',
         remove: 'DELETE /api/items/:id',
         claims: 'GET|POST /api/items/:id/claims',
+        mine: 'GET /api/items/mine',
       },
       claims: {
         submit: 'POST /api/items/:id/claims',
@@ -47,6 +50,11 @@ router.get('/', (_req, res) => {
         review: 'PATCH /api/claims/:id/status (approved|rejected)',
         withdraw: 'DELETE /api/claims/:id',
         all: 'GET /api/claims (admin)',
+      },
+      admin: {
+        stats: 'GET /api/admin/stats',
+        users: 'GET /api/admin/users',
+        setStatus: 'PATCH /api/admin/items/:id/status',
       },
       notifications: {
         list: 'GET /api/notifications?unread_only=true',

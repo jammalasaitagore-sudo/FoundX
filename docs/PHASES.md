@@ -113,16 +113,38 @@ Delivered:
 Verified offline: 16/16 route checks — every claims and notification endpoint returns `401`
 without a token, a forged token is rejected, and the API index advertises the new routes.
 
-## Phase 4 — Front-end and dashboards
+## Phase 4 — Front-end and dashboards (complete)
 
-* Pages: home (recent items + search), browse with filters, item detail + claim form,
-  register, login, report-item form, user dashboard (my listings, my claims, received claims),
-  admin dashboard (moderation tables + statistics).
-* ES6 modules, Fetch API with async/await, shared `api.js`, client-side validation,
-  responsive CSS (mobile-first, CSS grid/flexbox), accessible semantic HTML.
-* Charts for admin statistics (Chart.js or inline SVG).
+**Goal:** the actual website, built from the API, responsive and demo-ready.
 
----
+Delivered (plain HTML5, CSS3, ES modules — no framework, no build step):
+
+* `public/css/app.css` — one design system: CSS custom properties, cards, badges, tables, tabs,
+  toasts, CSS-only bar and spark charts, mobile-first breakpoints at 900/760/480 px.
+* `public/js/api.js` — fetch wrapper with the bearer token, one `ApiError` type, session storage
+  in `localStorage`, `requireLogin()` / `requireAdmin()` guards.
+* `public/js/ui.js` — header with mobile nav and logout, toast host, date formatting, HTML
+  escaping, item card, empty states, skeleton loaders, busy-button helper.
+* `public/index.html` + `home.js` — hero, search that deep-links into browse, live statistics from
+  `/api/meta/stats`, eight newest items, "how it works" strip.
+* `public/browse.html` + `browse.js` — keyword, category, building, location and type filters, four
+  sort modes, pagination, and full URL state (`?q=&type=&page=`) so a filtered view is shareable.
+* `public/item.html` + `item.js` — photo, details, claim form with client-side validation, owner
+  controls (status change, delete), inline claim review for the owner, similar listings.
+* `public/report.html` + `report.js` — create a listing with image preview and size check; on
+  success it shows the duplicate matches the API returned.
+* `public/login.html`, `register.html` — field-level validation, error mapping from the API's
+  `details` array, redirect back to the page the user came from.
+* `public/dashboard.html` + `dashboard.js` — summary counters and four tabs: my listings (with
+  claim counts), my claims (with withdraw), claims received (approve/reject), notifications
+  (mark read, mark all read).
+* `public/admin.html` + `admin.js` — six stat cards, four charts (category, 7-day trend, item
+  status, claim status), and listings / claims / users tables with inline status changes.
+* New API surface: `GET /api/items/mine`, `GET /api/admin/stats`, `GET /api/admin/users`,
+  `PATCH /api/admin/items/:id/status`.
+
+Verified offline: 29/29 checks — all nine pages and eleven assets return 200, every page loads its
+module, and the three admin endpoints plus `/items/mine` return `401` without a token.
 
 ## Phase 5 — Deliverables
 

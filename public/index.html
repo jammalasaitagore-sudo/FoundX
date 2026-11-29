@@ -3,59 +3,105 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>FoundX API</title>
-    <style>
-      :root { color-scheme: light; }
-      * { box-sizing: border-box; }
-      body {
-        margin: 0;
-        min-height: 100vh;
-        display: grid;
-        place-items: center;
-        font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-        background: #0f172a;
-        color: #e2e8f0;
-        padding: 24px;
-      }
-      .card {
-        max-width: 640px;
-        width: 100%;
-        background: #1e293b;
-        border: 1px solid #334155;
-        border-radius: 16px;
-        padding: 32px;
-      }
-      h1 { margin: 0 0 4px; font-size: 28px; }
-      p { color: #94a3b8; line-height: 1.6; margin: 8px 0; }
-      code { background: #0f172a; padding: 2px 6px; border-radius: 6px; color: #7dd3fc; }
-      ul { padding-left: 18px; color: #cbd5e1; line-height: 1.9; }
-      .badge {
-        display: inline-block;
-        font-size: 12px;
-        letter-spacing: .08em;
-        text-transform: uppercase;
-        color: #0f172a;
-        background: #38bdf8;
-        padding: 4px 10px;
-        border-radius: 999px;
-        margin-bottom: 16px;
-      }
-      a { color: #7dd3fc; }
-    </style>
+    <title>FoundX — Campus Lost and Found</title>
+    <meta
+      name="description"
+      content="Report lost items, post what you found, and get them back. The campus lost and found portal for Sai University."
+    />
+    <link rel="stylesheet" href="/css/app.css" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%234f46e5'/><text x='50' y='72' font-size='62' font-family='sans-serif' font-weight='bold' fill='white' text-anchor='middle'>F</text></svg>" />
   </head>
   <body>
-    <div class="card">
-      <span class="badge">Phase 1 - API online</span>
-      <h1>FoundX</h1>
-      <p>Campus Lost and Found Portal - Express REST API with Supabase (Postgres, Auth, Storage).</p>
-      <p>The full interface is built in Phase 4. Until then, use these endpoints:</p>
-      <ul>
-        <li><a href="/api/health">GET /api/health</a> - service and database status</li>
-        <li><a href="/api">GET /api</a> - endpoint index</li>
-        <li><a href="/api/items">GET /api/items</a> - browse listings</li>
-        <li><a href="/api/meta/categories">GET /api/meta/categories</a> - categories</li>
-      </ul>
-      <p>Try a filter: <code>/api/items?type=found&amp;building=Central%20Library&amp;sort=newest</code></p>
-    </div>
+    <header id="app-header"></header>
+
+    <main>
+      <section class="hero">
+        <div class="container">
+          <h1>Lost something on campus? Let's get it back.</h1>
+          <p class="lead">
+            FoundX is the lost and found portal for Sai University. Report what you lost, post
+            what you found, and claim items with proof — all in one place.
+          </p>
+
+          <form class="search-bar mt-2" id="search-form" role="search">
+            <label for="q" class="hidden">Search items</label>
+            <input
+              type="search"
+              id="q"
+              name="q"
+              placeholder="Search a laptop, ID card, water bottle..."
+              autocomplete="off"
+            />
+            <button class="btn" type="submit">Search</button>
+          </form>
+
+          <div class="row mt-2">
+            <a class="btn btn-soft btn-sm" href="/report.html?type=lost">I lost something</a>
+            <a class="btn btn-ghost btn-sm" href="/report.html?type=found">I found something</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="container mt-3">
+        <div class="stat-grid" id="stats">
+          <div class="stat"><div class="skeleton" style="height:30px;width:60%"></div></div>
+          <div class="stat"><div class="skeleton" style="height:30px;width:60%"></div></div>
+          <div class="stat"><div class="skeleton" style="height:30px;width:60%"></div></div>
+          <div class="stat"><div class="skeleton" style="height:30px;width:60%"></div></div>
+        </div>
+      </section>
+
+      <section class="container mt-3">
+        <div class="row-between mb-2">
+          <div>
+            <h2 class="mt-0">Recently reported</h2>
+            <p class="muted mt-0" style="margin-bottom: 0">The newest lost and found reports on campus.</p>
+          </div>
+          <a class="btn btn-ghost btn-sm" href="/browse.html">Browse all items</a>
+        </div>
+        <div id="recent-items"></div>
+      </section>
+
+      <section class="container mt-3">
+        <div class="card">
+          <h2 class="mt-0">How FoundX works</h2>
+          <div class="stat-grid" style="margin-top: 1rem">
+            <div>
+              <h3>1. Report</h3>
+              <p class="muted" style="margin: 0">
+                Post the item you lost or found with a photo, the location and the date.
+              </p>
+            </div>
+            <div>
+              <h3>2. Match</h3>
+              <p class="muted" style="margin: 0">
+                FoundX automatically flags listings that look like the same object.
+              </p>
+            </div>
+            <div>
+              <h3>3. Claim</h3>
+              <p class="muted" style="margin: 0">
+                Describe the item so the owner can verify it, then arrange the handover.
+              </p>
+            </div>
+            <div>
+              <h3>4. Recover</h3>
+              <p class="muted" style="margin: 0">
+                The owner approves the claim and the item is marked as resolved.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container row-between">
+        <span>FoundX — Campus Lost and Found Portal · Sai University</span>
+        <span>Built with Express, Supabase and plain JavaScript</span>
+      </div>
+    </footer>
+
+    <script type="module" src="/js/home.js"></script>
   </body>
 </html>

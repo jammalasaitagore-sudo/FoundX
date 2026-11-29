@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Log in — FoundX</title>
+    <link rel="stylesheet" href="/css/app.css" />
+  </head>
+  <body>
+    <header id="app-header"></header>
+
+    <main class="auth-wrap">
+      <div class="auth-card card">
+        <h1 class="mt-0">Welcome back</h1>
+        <p class="muted">Log in to report items, claim them and track your recoveries.</p>
+
+        <div id="form-alert"></div>
+
+        <form id="login-form" novalidate>
+          <label class="field">
+            <span class="label">Email</span>
+            <input type="email" id="email" name="email" autocomplete="email" required placeholder="you@foundx.edu" />
+            <span class="field-error" id="email-error"></span>
+          </label>
+
+          <label class="field">
+            <span class="label">Password</span>
+            <input type="password" id="password" name="password" autocomplete="current-password" required placeholder="Your password" />
+            <span class="field-error" id="password-error"></span>
+          </label>
+
+          <button class="btn btn-block" type="submit">Log in</button>
+        </form>
+
+        <p class="muted center mt-2" style="font-size: 0.9rem">
+          No account yet? <a href="/register.html">Create one</a>
+        </p>
+
+        <div class="alert alert-info" style="font-size: 0.82rem">
+          <strong>Demo accounts</strong> (password <code>FoundX@2026</code>):<br />
+          student — sai.tagore@foundx.edu<br />
+          admin — admin@foundx.edu
+        </div>
+      </div>
+    </main>
+
+    <script type="module" src="/js/login.js"></script>
+  </body>
+</html>

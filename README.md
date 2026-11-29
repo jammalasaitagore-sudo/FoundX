@@ -20,8 +20,8 @@ cloud host.
 | **Phase 1** | Repository scaffold, Express app, Supabase schema + RLS + storage, categories seed, authentication API, items read/search API, health check | ✅ Complete |
 | **Phase 2** | Items create / update / delete, status workflow, image upload to Supabase Storage, duplicate-item alerts | ✅ Complete |
 | **Phase 3** | Claims workflow (submit → review → approve/reject), notifications, item auto-status | ✅ Complete |
-| Phase 4 | Front-end: home, browse/search, item detail, auth pages, user dashboard, admin dashboard + charts | ⏳ Next |
-| Phase 5 | Report draft, README polish, final deployment | ⏳ (Postman collection already included: 56 requests) |
+| **Phase 4** | Front-end: home, browse/search, item detail, auth pages, report form, user dashboard, admin dashboard + charts | ✅ Complete |
+| Phase 5 | Project report, screenshots, final deployment | ⏳ Next |
 
 **Just want to run it?** [`QUICKSTART.md`](QUICKSTART.md) has the commands in order — install,
 write `.env` with one command, seed, start, test in Postman, push.
@@ -61,8 +61,19 @@ Express REST API  ── service_role key ──▶  Supabase PostgreSQL
 
 ```
 FoundX/
-├── public/                      # static front-end (built in Phase 4)
-│   └── index.html
+├── public/                      # front-end (plain HTML + CSS + ES modules)
+│   ├── index.html               # home: hero, search, stats, recent items
+│   ├── browse.html              # search + filters + pagination
+│   ├── item.html                # item detail, claim form, owner actions
+│   ├── report.html              # create a listing (with photo)
+│   ├── login.html / register.html
+│   ├── dashboard.html           # my listings, my claims, claims received, notifications
+│   ├── admin.html               # statistics, charts, moderation tables
+│   ├── css/app.css              # design system, responsive
+│   └── js/
+│       ├── api.js               # fetch wrapper, session, guards
+│       ├── ui.js                # header, toasts, cards, formatting
+│       └── home/browse/item/report/login/register/dashboard/admin.js
 ├── postman/
 │   ├── FoundX.postman_collection.json   # 26 requests with assertions
 │   └── README.md                        # how to run and save evidence
@@ -141,7 +152,24 @@ Override the password with `SEED_PASSWORD=... npm run seed`.
 
 ---
 
-## 5. API reference (Phase 1)
+## 5. The website (Phase 4)
+
+Nine pages, plain HTML5 + CSS3 + ES modules, served by the same Express process:
+
+| Page | URL | What it does |
+|------|-----|--------------|
+| Home | `/` | Hero, keyword search, live statistics, eight newest listings |
+| Browse | `/browse.html` | Keyword, category, building, location filters, 4 sort modes, pagination — all in the URL so links are shareable |
+| Item detail | `/item.html?id=…` | Photo, full details, claim form, owner/admin controls, claims list, similar listings |
+| Report | `/report.html` | Create a lost/found listing with photo preview and duplicate alerts on success |
+| Log in / Sign up | `/login.html`, `/register.html` | Client-side validation, field-level errors |
+| My dashboard | `/dashboard.html` | Summary counters, my listings, my claims, claims received (approve/reject), notifications |
+| Admin | `/admin.html` | Stat cards, four charts, listings/claims/users tables, inline status changes |
+
+Everything is client-side rendered from the REST API with `fetch` + `async/await`, so the pages
+demonstrate modules, DOM manipulation and event handling without any framework or build step.
+
+## 6. API reference
 
 Base URL: `http://localhost:4000/api`
 
@@ -254,7 +282,7 @@ category or building match, with a `match_score`. Each matched owner receives a
 
 ---
 
-## 6. Database design
+## 7. Database design
 
 | Table | Purpose | Key columns |
 |-------|---------|-------------|
@@ -273,7 +301,7 @@ category or building match, with a `match_score`. Each matched owner receives a
 
 ---
 
-## 7. Testing
+## 8. Testing
 
 ```bash
 npm run smoke        # 12 checks against a running server
@@ -289,7 +317,7 @@ unauthorised access and token revocation — see `postman/README.md`.
 
 ---
 
-## 8. Security measures
+## 9. Security measures
 
 * Passwords never touch our database — Supabase Auth stores bcrypt hashes.
 * `service_role` key only on the server, read from environment variables; `.env` is git-ignored.
@@ -302,7 +330,7 @@ unauthorised access and token revocation — see `postman/README.md`.
 
 ---
 
-## 9. Deployment (Render)
+## 10. Deployment (Render)
 
 The repository ships a `render.yaml` blueprint, so Render configures the service, the start
 command and the health check by itself. See [`docs/DEPLOY.md`](docs/DEPLOY.md) for the
@@ -323,7 +351,7 @@ already contains items; set it to `false` once the data is in place.
 
 ---
 
-## 10. Author
+## 11. Author
 
 **Jammala Saitagore** — B.Tech CSE, Sai University.
 Course: Web Technology and Internet Programming (Academic Year 2026–2027).

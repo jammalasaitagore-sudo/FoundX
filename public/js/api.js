@@ -1,0 +1,112 @@
+/**
+ * FoundX API client (ES6 module).
+ * Wraps fetch with the bearer token, a single error type and JSON parsing,
+ * so pages never repeat boilerplate.
+ */
+
+const TOKEN_KEY = 'foundx.token';
+const USER_KEY = 'foundx.user';
+
+export const session = {
+  get token() {
+    return localStorage.getItem(TOKEN_KEY);
+  },
+  get user() {
+    try {
+      return JSON.parse(localStorage.getItem(USER_KEY) || 'null');
+    } catch {
+      return null;
+    }
+  },
+  save({ access_token: accessToken, user }) {
+    if (accessToken) localStorage.setItem(TOKEN_KEY, accessToken);
+    if (user) localStorage.setItem(USER_KEY, JSON.stringify(user));
+  },
+  updateUser(user) {
+    if (user) localStorage.setItem(USER_KEY, JSON.stringify(user));
+  },
+  clear() {
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(USER_KEY);
+  },
+  get isLoggedIn() {
+    return Boolean(localStorage.getItem(TOKEN_KEY));
+  },
+  get isAdmin() {
+    return this.user?.role === 'admin';
+  },
+};
+
+export class ApiError extends Error {
+  constructor(message, status, code, details) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+    this.code = code;
+    this.details = details;
+  }
+}
+
+/**
+ * @param {string} path   e.g. '/items?limit=8'
+ * @param {object} opts   { method, body, formData, auth }
+ */
+export async function api(path, { method = 'GET', body, formData, auth = true } = {}) {
+  const headers = { Accept: 'application/json' };
+  const token = session.token;
+
+  if (auth && token) headers.Authorization = `Bearer ${token}`;
+
+  let payload;
+  if (formData) {
+    payload = formData; // the browser sets the multipart boundary
+  } else if (body !== undefined) {
+    headers['Content-Type'] = 'application/json';
+    payload = JSON.stringify(body);
+  }
+
+  let response;
+  try {
+    response = await fetch(`/api${path}`, { method, headers, body: payload });
+  } catch {
+    throw new ApiError('Cannot reach the server. Is it running?', 0, 'network_error');
+  }
+
+  const data = await response.json().catch(() => null);
+
+  if (!response.ok) {
+    // A dead session should not leave the UI pretending to be logged in.
+    if (response.status === 401 && session.isLoggedIn) session.clear();
+    throw new ApiError(
+      data?.error?.message || `Request failed with status ${response.status}`,
+      response.status,
+      data?.error?.code,
+      data?.error?.details,
+    );
+  }
+
+  return data;
+}
+
+/** Redirects to the login page, remembering where the user was going. */
+export function requireLogin() {
+  if (session.isLoggedIn) return true;
+  const next = encodeURIComponent(location.pathname + location.search);
+  location.replace(`/login.html?next=${next}`);
+  return false;
+}
+
+/** Keeps a page admin-only on the client; the API enforces it for real. */
+export function requireAdmin() {
+  if (!requireLogin()) return false;
+  if (!session.isAdmin) {
+    location.replace('/dashboard.html');
+    return false;
+  }
+  return true;
+}
+
+/** Query-string helper. */
+export function param(name, fallback = '') {
+  return new URLSearchParams(location.search).get(name) ?? fallback;
+}

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Create an account — FoundX</title>
+    <link rel="stylesheet" href="/css/app.css" />
+  </head>
+  <body>
+    <header id="app-header"></header>
+
+    <main class="auth-wrap">
+      <div class="auth-card card">
+        <h1 class="mt-0">Create your account</h1>
+        <p class="muted">Students of Sai University can report and claim items.</p>
+
+        <div id="form-alert"></div>
+
+        <form id="register-form" novalidate>
+          <label class="field">
+            <span class="label">Full name</span>
+            <input type="text" id="full_name" autocomplete="name" required placeholder="Jammala Saitagore" />
+            <span class="field-error" id="full_name-error"></span>
+          </label>
+
+          <label class="field">
+            <span class="label">College email</span>
+            <input type="email" id="email" autocomplete="email" required placeholder="you@foundx.edu" />
+            <span class="field-error" id="email-error"></span>
+          </label>
+
+          <div class="form-grid">
+            <label class="field">
+              <span class="label">Roll number</span>
+              <input type="text" id="roll_number" placeholder="23BCS1042" />
+            </label>
+            <label class="field">
+              <span class="label">Department</span>
+              <input type="text" id="department" placeholder="B.Tech CSE" />
+            </label>
+          </div>
+
+          <label class="field">
+            <span class="label">Phone (optional)</span>
+            <input type="tel" id="phone" placeholder="+91 90000 00000" />
+            <span class="field-error" id="phone-error"></span>
+          </label>
+
+          <label class="field">
+            <span class="label">Password</span>
+            <input type="password" id="password" autocomplete="new-password" required placeholder="At least 8 characters" />
+            <span class="field-error" id="password-error"></span>
+          </label>
+
+          <label class="field">
+            <span class="label">Confirm password</span>
+            <input type="password" id="confirm" autocomplete="new-password" required placeholder="Repeat the password" />
+            <span class="field-error" id="confirm-error"></span>
+          </label>
+
+          <button class="btn btn-block" type="submit">Create account</button>
+        </form>
+
+        <p class="muted center mt-2" style="font-size: 0.9rem">
+          Already registered? <a href="/login.html">Log in</a>
+        </p>
+      </div>
+    </main>
+
+    <script type="module" src="/js/register.js"></script>
+  </body>
+</html>

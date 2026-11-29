@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Report an item — FoundX</title>
+    <link rel="stylesheet" href="/css/app.css" />
+  </head>
+  <body>
+    <header id="app-header"></header>
+
+    <main class="container mt-3" style="max-width: 760px">
+      <h1>Report an item</h1>
+      <p class="muted">
+        Tell us what was lost or found. The more detail you give, the easier it is to match.
+      </p>
+
+      <div id="success-panel" class="hidden"></div>
+
+      <form class="card" id="report-form" novalidate>
+        <div id="form-alert"></div>
+
+        <fieldset style="border: none; padding: 0; margin: 0 0 1rem">
+          <legend class="label" style="font-weight: 600; font-size: 0.86rem; color: var(--ink-2); margin-bottom: 0.35rem">
+            What are you reporting?
+          </legend>
+          <div class="chip-row" id="type-chips">
+            <button class="chip" type="button" data-type="lost">I lost this item</button>
+            <button class="chip active" type="button" data-type="found">I found this item</button>
+          </div>
+        </fieldset>
+
+        <label class="field">
+          <span class="label">Item name</span>
+          <input type="text" id="title" required minlength="3" maxlength="120" placeholder="Black Dell laptop bag with charger" />
+          <span class="field-error" id="title-error"></span>
+        </label>
+
+        <label class="field">
+          <span class="label">Description</span>
+          <textarea id="description" required minlength="10" maxlength="2000"
+            placeholder="Colour, brand, distinguishing marks, what is inside..."></textarea>
+          <span class="field-error" id="description-error"></span>
+        </label>
+
+        <div class="form-grid">
+          <label class="field">
+            <span class="label">Category</span>
+            <select id="category" required>
+              <option value="">Choose a category</option>
+            </select>
+            <span class="field-error" id="category_id-error"></span>
+          </label>
+
+          <label class="field">
+            <span class="label">Campus building</span>
+            <select id="campus_building">
+              <option value="">Not sure / other</option>
+            </select>
+            <span class="field-error" id="campus_building-error"></span>
+          </label>
+
+          <label class="field">
+            <span class="label">Exact location</span>
+            <input type="text" id="location" required maxlength="120" placeholder="Central Library, 2nd floor reading room" />
+            <span class="field-error" id="location-error"></span>
+          </label>
+
+          <label class="field">
+            <span class="label">Date lost / found</span>
+            <input type="date" id="event_date" required />
+            <span class="field-error" id="event_date-error"></span>
+          </label>
+        </div>
+
+        <label class="field">
+          <span class="label">Photo (optional)</span>
+          <input type="file" id="image" accept="image/jpeg,image/png,image/webp" />
+          <span class="hint">JPEG, PNG or WebP, up to 5 MB.</span>
+          <div id="image-preview" class="mt-1"></div>
+          <span class="field-error" id="image-error"></span>
+        </label>
+
+        <label class="field">
+          <span class="label">How should people reach you? (optional)</span>
+          <input type="text" id="contact_info" maxlength="160" placeholder="Call +91 90000 00000, or reply through the claim form" />
+        </label>
+
+        <div class="row-between">
+          <a class="btn btn-ghost" href="/browse.html">Cancel</a>
+          <button class="btn" type="submit">Submit report</button>
+        </div>
+      </form>
+    </main>
+
+    <script type="module" src="/js/report.js"></script>
+  </body>
+</html>

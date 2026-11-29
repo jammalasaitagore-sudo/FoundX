@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Browse items — FoundX</title>
+    <link rel="stylesheet" href="/css/app.css" />
+  </head>
+  <body>
+    <header id="app-header"></header>
+
+    <main class="container mt-3">
+      <div class="row-between mb-2">
+        <div>
+          <h1 class="mt-0">Browse items</h1>
+          <p class="muted mt-0" id="result-count" style="margin-bottom: 0">Loading...</p>
+        </div>
+        <a class="btn btn-soft btn-sm" href="/report.html">Report an item</a>
+      </div>
+
+      <section class="card card-flat mb-2" aria-label="Filters">
+        <form id="filter-form">
+          <div class="form-grid">
+            <label class="field span-2" style="margin-bottom: 0.5rem">
+              <span class="label">Keyword</span>
+              <input type="search" id="q" name="q" placeholder="Try 'wallet', 'ID card', 'bottle'" />
+            </label>
+
+            <label class="field" style="margin-bottom: 0.5rem">
+              <span class="label">Category</span>
+              <select id="category" name="category">
+                <option value="">All categories</option>
+              </select>
+            </label>
+
+            <label class="field" style="margin-bottom: 0.5rem">
+              <span class="label">Campus building</span>
+              <select id="building" name="building">
+                <option value="">Anywhere on campus</option>
+              </select>
+            </label>
+
+            <label class="field" style="margin-bottom: 0.5rem">
+              <span class="label">Location contains</span>
+              <input type="text" id="location" name="location" placeholder="e.g. library, canteen" />
+            </label>
+
+            <label class="field" style="margin-bottom: 0.5rem">
+              <span class="label">Sort by</span>
+              <select id="sort" name="sort">
+                <option value="newest">Newest first</option>
+                <option value="oldest">Oldest first</option>
+                <option value="event_date_desc">Date of incident (newest)</option>
+                <option value="event_date_asc">Date of incident (oldest)</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="row-between mt-1">
+            <div class="chip-row" role="group" aria-label="Listing type">
+              <button class="chip active" type="button" data-type="">All</button>
+              <button class="chip" type="button" data-type="lost">Lost</button>
+              <button class="chip" type="button" data-type="found">Found</button>
+            </div>
+            <div class="row">
+              <button class="btn btn-ghost btn-sm" type="reset" id="reset-btn">Clear</button>
+              <button class="btn btn-sm" type="submit">Apply filters</button>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <div id="results" aria-live="polite"></div>
+      <nav class="pager" id="pager" aria-label="Pagination"></nav>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container row-between">
+        <span>FoundX — Campus Lost and Found Portal · Sai University</span>
+        <span id="api-state"></span>
+      </div>
+    </footer>
+
+    <script type="module" src="/js/browse.js"></script>
+  </body>
+</html>

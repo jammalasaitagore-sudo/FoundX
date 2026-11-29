@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Item — FoundX</title>
+    <link rel="stylesheet" href="/css/app.css" />
+  </head>
+  <body>
+    <header id="app-header"></header>
+
+    <main class="container mt-3">
+      <p class="muted" style="font-size: 0.85rem">
+        <a href="/browse.html">&larr; Back to all items</a>
+      </p>
+
+      <div id="item-root">
+        <div class="card"><div class="skeleton" style="height:220px"></div></div>
+      </div>
+
+      <section class="mt-3" id="similar-section">
+        <h2>Similar listings</h2>
+        <div id="similar"></div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container row-between">
+        <span>FoundX — Campus Lost and Found Portal · Sai University</span>
+        <span>Item ID: <span id="item-id" class="muted"></span></span>
+      </div>
+    </footer>
+
+    <script type="module" src="/js/item.js"></script>
+  </body>
+</html>

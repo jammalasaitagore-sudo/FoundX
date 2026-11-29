@@ -1,5 +1,10 @@
 import { Router } from 'express';
-import { getItem, listItems, listItemsQuerySchema } from '../controllers/items.controller.js';
+import {
+  getItem,
+  listItems,
+  listItemsQuerySchema,
+  listMyItems,
+} from '../controllers/items.controller.js';
 import {
   createItem,
   deleteItem,
@@ -22,6 +27,7 @@ const router = Router();
 
 // Public reads
 router.get('/', validate(listItemsQuerySchema, 'query'), listItems);
+router.get('/mine', requireAuth, listMyItems);
 router.get('/:id', validate(idParamSchema, 'params'), getItem);
 
 // Claims raised against a specific item (Phase 3)

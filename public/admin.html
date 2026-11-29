@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Admin dashboard — FoundX</title>
+    <link rel="stylesheet" href="/css/app.css" />
+  </head>
+  <body>
+    <header id="app-header"></header>
+
+    <main class="container mt-3">
+      <div class="row-between mb-2">
+        <div>
+          <h1 class="mt-0">Admin dashboard</h1>
+          <p class="muted mt-0" style="margin-bottom: 0">
+            Moderate listings, review claims and watch the recovery numbers.
+          </p>
+        </div>
+        <a class="btn btn-ghost" href="/browse.html">View public site</a>
+      </div>
+
+      <section class="stat-grid mb-2" id="stat-cards"></section>
+
+      <div class="form-grid mb-2" style="gap: 1rem">
+        <div class="panel">
+          <div class="panel-head"><h2 style="margin: 0; font-size: 1.05rem">Items by category</h2></div>
+          <div class="panel-body"><div id="chart-category" class="bar-chart"></div></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2 style="margin: 0; font-size: 1.05rem">New reports, last 7 days</h2></div>
+          <div class="panel-body"><div id="chart-days" class="spark"></div></div>
+        </div>
+      </div>
+
+      <div class="form-grid mb-2" style="gap: 1rem">
+        <div class="panel">
+          <div class="panel-head"><h2 style="margin: 0; font-size: 1.05rem">Listings by status</h2></div>
+          <div class="panel-body"><div id="chart-status" class="bar-chart"></div></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2 style="margin: 0; font-size: 1.05rem">Claims by status</h2></div>
+          <div class="panel-body"><div id="chart-claims" class="bar-chart"></div></div>
+        </div>
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-tab="items" role="tab">Listings</button>
+        <button class="tab" data-tab="claims" role="tab">Claims</button>
+        <button class="tab" data-tab="users" role="tab">Users</button>
+      </div>
+
+      <section id="tab-items" class="tab-panel"></section>
+      <section id="tab-claims" class="tab-panel hidden"></section>
+      <section id="tab-users" class="tab-panel hidden"></section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container row-between">
+        <span>FoundX — Campus Lost and Found Portal · Sai University</span>
+        <span>Administrator view</span>
+      </div>
+    </footer>
+
+    <script type="module" src="/js/admin.js"></script>
+  </body>
+</html>
