@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "7b1f9c2a-4d3e-4a6b-9f21-foundx0001",
     "name": "FoundX - Campus Lost and Found API",
-    "description": "FoundX - Campus Lost and Found API. 62 requests, 140 assertions.\n\nEvery URL is the full address of the deployed site: no variables to configure, no environment to select, no local server to start. Import and press Run.\n\nLive site: https://foundx-ein3.onrender.com\nDemo accounts (password FoundX@2026): sai.tagore@foundx.edu, ananya.rao@foundx.edu, vikram.nair@foundx.edu, admin@foundx.edu\n\nThe first request may take up to 30 seconds if the free instance was asleep.",
+    "description": "FoundX - Campus Lost and Found API. 62 requests, 140 assertions.\n\nSelf-contained: every request carries the full live URL and the collection holds its own variables (tokens, ids, credentials), so no environment needs to be selected.\n\nHOW TO RUN\n1. Import this file.\n2. Collection -> Run -> Run FoundX. Leave Environment as 'No Environment'.\n3. The first request can take up to 30 seconds while the free instance wakes.\n\nLive site: https://foundx-ein3.onrender.com\nDemo accounts (password FoundX@2026): sai.tagore@foundx.edu, ananya.rao@foundx.edu, vikram.nair@foundx.edu, admin@foundx.edu",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -138,7 +138,17 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "https://foundx-ein3.onrender.com/api/health"
+              "raw": "https://foundx-ein3.onrender.com/api/health",
+              "protocol": "https",
+              "host": [
+                "foundx-ein3",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "api",
+                "health"
+              ]
             },
             "description": "Returns the API status and whether Supabase Postgres is reachable."
           }
@@ -161,7 +171,16 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "https://foundx-ein3.onrender.com/api"
+              "raw": "https://foundx-ein3.onrender.com/api",
+              "protocol": "https",
+              "host": [
+                "foundx-ein3",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "api"
+              ]
             }
           }
         }
@@ -181,10 +200,10 @@
                   "pm.test('Status is 200', () => pm.response.to.have.status(200));",
                   "const body = pm.response.json();",
                   "pm.test('returns an access token', () => pm.expect(body.data.access_token).to.be.a('string'));",
-                  "pm.test('returns the user profile', () => pm.expect(body.data.user.email).to.eql(pm.environment.get('userEmail')));",
-                  "if (body.data.access_token) { pm.environment.set('accessToken', body.data.access_token); }",
-                  "if (body.data.refresh_token) { pm.environment.set('refreshToken', body.data.refresh_token); }",
-                  "if (body.data.user) { pm.environment.set('userId', body.data.user.id); }"
+                  "pm.test('returns the user profile', () => pm.expect(body.data.user.email).to.eql(pm.collectionVariables.get('userEmail')));",
+                  "if (body.data.access_token) { pm.collectionVariables.set('accessToken', body.data.access_token); }",
+                  "if (body.data.refresh_token) { pm.collectionVariables.set('refreshToken', body.data.refresh_token); }",
+                  "if (body.data.user) { pm.collectionVariables.set('userId', body.data.user.id); }"
                 ]
               }
             }
@@ -202,7 +221,18 @@
               "raw": "{\n  \"email\": \"{{userEmail}}\",\n  \"password\": \"{{userPassword}}\"\n}"
             },
             "url": {
-              "raw": "https://foundx-ein3.onrender.com/api/auth/login"
+              "raw": "https://foundx-ein3.onrender.com/api/auth/login",
+              "protocol": "https",
+              "host": [
+                "foundx-ein3",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
             },
             "description": "Run this first. The test script stores the token in the collection variable `accessToken`."
           }
@@ -217,7 +247,7 @@
                 "exec": [
                   "pm.test('Status is 200', () => pm.response.to.have.status(200));",
                   "const user = pm.response.json().data.user;",
-                  "pm.test('returns my email', () => pm.expect(user.email).to.eql(pm.environment.get('userEmail')));",
+                  "pm.test('returns my email', () => pm.expect(user.email).to.eql(pm.collectionVariables.get('userEmail')));",
                   "pm.test('role is student', () => pm.expect(user.role).to.eql('student'));"
                 ]
               }
@@ -232,7 +262,18 @@
               }
             ],
             "url": {
-              "raw": "https://foundx-ein3.onrender.com/api/auth/me"
+              "raw": "https://foundx-ein3.onrender.com/api/auth/me",
+              "protocol": "https",
+              "host": [
+                "foundx-ein3",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ]
             }
           }
         },
@@ -269,7 +310,18 @@
               "raw": "{\n  \"phone\": \"+91 98765 43210\"\n}"
             },
             "url": {
-              "raw": "https://foundx-ein3.onrender.com/api/auth/me"
+              "raw": "https://foundx-ein3.onrender.com/api/auth/me",
+              "protocol": "https",
+              "host": [
+                "foundx-ein3",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ]
             }
           }
         },
@@ -285,7 +337,7 @@
                   "const body = pm.response.json();",
                   "pm.test('profile created with the submitted name', () => pm.expect(body.data.user.full_name).to.eql('Postman Tester'));",
                   "pm.test('new users get the student role', () => pm.expect(body.data.user.role).to.eql('student'));",
-                  "pm.environment.set('newUserEmail', body.data.user.email);"
+                  "pm.collectionVariables.set('newUserEmail', body.data.user.email);"
                 ]
               }
             }
@@ -303,7 +355,18 @@
               "raw": "{\n  \"full_name\": \"Postman Tester\",\n  \"email\": \"postman.tester.{{$timestamp}}@foundx.edu\",\n  \"password\": \"FoundX@2026\",\n  \"roll_number\": \"23BCS9999\",\n  \"department\": \"B.Tech CSE\",\n  \"phone\": \"+91 91234 56789\"\n}"
             },
             "url": {
-              "raw": "https://foundx-ein3.onrender.com/api/auth/register"
+              "raw": "https://foundx-ein3.onrender.com/api/auth/register",
+              "protocol": "https",
+              "host": [
+                "foundx-ein3",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
             },
             "description": "The email uses Postman's dynamic {{$timestamp}} so the request can be re-run without hitting the duplicate-email check."
           }
@@ -335,7 +398,18 @@
               "raw": "{\n  \"refresh_token\": \"{{refreshToken}}\"\n}"
             },
             "url": {
-              "raw": "https://foundx-ein3.onrender.com/api/auth/refresh"
+              "raw": "https://foundx-ein3.onrender.com/api/auth/refresh",
+              "protocol": "https",
+              "host": [
+                "foundx-ein3",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "refresh"
+              ]
             }
           }
         },
@@ -350,8 +424,8 @@
                   "pm.test('Status is 200', () => pm.response.to.have.status(200));",
                   "const b = pm.response.json();",
                   "pm.test('role is admin', () => pm.expect(b.data.user.role).to.eql('admin'));",
-                  "pm.environment.set('adminToken', b.data.access_token);",
-                  "pm.environment.set('adminUserId', b.data.user.id);"
+                  "pm.collectionVariables.set('adminToken', b.data.access_token);",
+                  "pm.collectionVariables.set('adminUserId', b.data.user.id);"
                 ]
               }
             }
@@ -369,7 +443,18 @@
               }
             ],
             "url": {
-              "raw": "https://foundx-ein3.onrender.com/api/auth/login"
+              "raw": "https://foundx-ein3.onrender.com/api/auth/login",
+              "protocol": "https",
+              "host": [
+                "foundx-ein3",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
             },
             "body": {
               "mode": "raw",
@@ -399,7 +484,7 @@
                   "  pm.expect(body.items[0]).to.have.property('category');",
                   "  pm.expect(body.items[0]).to.have.property('owner');",
                   "});",
-                  "if (body.items.length) { pm.environment.set('itemId', body.items[0].id); }"
+                  "if (body.items.length) { pm.collectionVariables.set('itemId', body.items[0].id); }"
                 ]
               }
             }
@@ -408,7 +493,31 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "https://foundx-ein3.onrender.com/api/items?page=1&limit=5&sort=newest"
+              "raw": "https://foundx-ein3.onrender.com/api/items?page=1&limit=5&sort=newest",
+              "protocol": "https",
+              "host": [
+                "foundx-ein3",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "api",
+                "items"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "5"
+                },
+                {
+                  "key": "sort",
+                  "value": "newest"
+                }
+              ]
             }
           }
         },
@@ -437,7 +546,23 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "https://foundx-ein3.onrender.com/api/items?q=wallet"
+              "raw": "https://foundx-ein3.onrender.com/api/items?q=wallet",
+              "protocol": "https",
+              "host": [
+                "foundx-ein3",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "api",
+                "items"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "wallet"
+                }
+              ]
             }
           }
         },
@@ -470,7 +595,35 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "https://foundx-ein3.onrender.com/api/items?type=found&category=documents&building=Central%20Library&sort=event_date_desc"
+              "raw": "https://foundx-ein3.onrender.com/api/items?type=found&category=documents&building=Central%20Library&sort=event_date_desc",
+              "protocol": "https",
+              "host": [
+                "foundx-ein3",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "api",
+                "items"
+              ],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "found"
+                },
+                {
+                  "key": "category",
+                  "value": "documents"
+                },
+                {
+                  "key": "building",
+                  "value": "Central Library"
+                },
+                {
+                  "key": "sort",
+                  "value": "event_date_desc"
+                }
+              ]
             }
           }
         },
@@ -484,7 +637,7 @@
                 "exec": [
                   "pm.test('Status is 200', () => pm.response.to.have.status(200));",
                   "const item = pm.response.json().data.item;",
-                  "pm.test('returns the requested id', () => pm.expect(item.id).to.eql(pm.environment.get('itemId')));",
+                  "pm.test('returns the requested id', () => pm.expect(item.id).to.eql(pm.collectionVariables.get('itemId')));",
                   "pm.test('includes a claim count', () => pm.expect(item).to.have.property('claim_count'));"
                 ]
               }
@@ -494,7 +647,18 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "https://foundx-ein3.onrender.com/api/items/{{itemId}}"
+              "raw": "https://foundx-ein3.onrender.com/api/items/{{itemId}}",
+              "protocol": "https",
+              "host": [
+                "foundx-ein3",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "api",
+                "items",
+                "{{itemId}}"
+              ]
             }
           }
         },
@@ -516,7 +680,18 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "https://foundx-ein3.onrender.com/api/items/00000000-0000-0000-0000-000000000000"
+              "raw": "https://foundx-ein3.onrender.com/api/items/00000000-0000-0000-0000-000000000000",
+              "protocol": "https",
+              "host": [
+                "foundx-ein3",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "api",
+                "items",
+                "00000000-0000-0000-0000-000000000000"
+              ]
             }
           }
         }
@@ -543,7 +718,18 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "https://foundx-ein3.onrender.com/api/meta/categories"
+              "raw": "https://foundx-ein3.onrender.com/api/meta/categories",
+              "protocol": "https",
+              "host": [
+                "foundx-ein3",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "api",
+                "meta",
+                "categories"
+              ]
             }
           }
         },
@@ -565,7 +751,18 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "https://foundx-ein3.onrender.com/api/meta/buildings"
+              "raw": "https://foundx-ein3.onrender.com/api/meta/buildings",
+              "protocol": "https",
+              "host": [
+                "foundx-ein3",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "api",
+                "meta",
+                "buildings"
+              ]
             }
           }
         },
@@ -588,7 +785,18 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "https://foundx-ein3.onrender.com/api/meta/stats"
+              "raw": "https://foundx-ein3.onrender.com/api/meta/stats",
+              "protocol": "https",
+              "host": [
+                "foundx-ein3",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "api",
+                "meta",
+                "stats"
+              ]
             }
           }
         }
@@ -608,8 +816,8 @@
                   "pm.test('Status is 201', () => pm.response.to.have.status(201));",
                   "const body = pm.response.json();",
                   "pm.test('item created with open status', () => pm.expect(body.data.item.status).to.eql('open'));",
-                  "pm.test('owner is the logged-in user', () => pm.expect(body.data.item.owner.id).to.eql(pm.environment.get('userId')));",
-                  "pm.environment.set('createdItemId', body.data.item.id);"
+                  "pm.test('owner is the logged-in user', () => pm.expect(body.data.item.owner.id).to.eql(pm.collectionVariables.get('userId')));",
+                  "pm.collectionVariables.set('createdItemId', body.data.item.id);"
                 ]
               }
             }
@@ -627,7 +835,17 @@
               }
             ],
             "url": {
-              "raw": "https://foundx-ein3.onrender.com/api/items"
+              "raw": "https://foundx-ein3.onrender.com/api/items",
+              "protocol": "https",
+              "host": [
+                "foundx-ein3",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "api",
+                "items"
+              ]
             },
             "body": {
               "mode": "raw",
@@ -649,7 +867,7 @@
                   "pm.test('duplicate detection found a match', () => pm.expect(body.data.possible_duplicates.length).to.be.above(0));",
                   "pm.test('match carries a score', () => pm.expect(body.data.possible_duplicates[0].match_score).to.be.above(0));",
                   "pm.test('owners were notified', () => pm.expect(body.data.notifications_sent).to.be.at.least(1));",
-                  "pm.environment.set('duplicateItemId', body.data.item.id);"
+                  "pm.collectionVariables.set('duplicateItemId', body.data.item.id);"
                 ]
               }
             }
@@ -667,7 +885,17 @@
               }
             ],
             "url": {
-              "raw": "https://foundx-ein3.onrender.com/api/items"
+              "raw": "https://foundx-ein3.onrender.com/api/items",
+              "protocol": "https",
+              "host": [
+                "foundx-ein3",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "api",
+                "items"
+              ]
             },
             "body": {
               "mode": "raw",
@@ -701,7 +929,18 @@
               }
             ],
             "url": {
-              "raw": "https://foundx-ein3.onrender.com/api/items/{{createdItemId}}"
+              "raw": "https://foundx-ein3.onrender.com/api/items/{{createdItemId}}",
+              "protocol": "https",
+              "host": [
+                "foundx-ein3",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "api",
+                "items",
+                "{{createdItemId}}"
+              ]
             }
           }
         },
@@ -734,7 +973,18 @@
               }
             ],
             "url": {
-              "raw": "https://foundx-ein3.onrender.com/api/items/{{createdItemId}}"
+              "raw": "https://foundx-ein3.onrender.com/api/items/{{createdItemId}}",
+              "protocol": "https",
+              "host": [
+                "foundx-ein3",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "api",
+                "items",
+                "{{createdItemId}}"
+              ]
             },
             "body": {
               "mode": "raw",
@@ -769,7 +1019,18 @@
               }
             ],
             "url": {
-              "raw": "https://foundx-ein3.onrender.com/api/items/{{createdItemId}}"
+              "raw": "https://foundx-ein3.onrender.com/api/items/{{createdItemId}}",
+              "protocol": "https",
+              "host": [
+                "foundx-ein3",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "api",
+                "items",
+                "{{createdItemId}}"
+              ]
             },
             "body": {
               "mode": "raw",
@@ -804,7 +1065,19 @@
               }
             ],
             "url": {
-              "raw": "https://foundx-ein3.onrender.com/api/items/{{createdItemId}}/status"
+              "raw": "https://foundx-ein3.onrender.com/api/items/{{createdItemId}}/status",
+              "protocol": "https",
+              "host": [
+                "foundx-ein3",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "api",
+                "items",
+                "{{createdItemId}}",
+                "status"
+              ]
             },
             "body": {
               "mode": "raw",
@@ -839,7 +1112,19 @@
               }
             ],
             "url": {
-              "raw": "https://foundx-ein3.onrender.com/api/items/{{createdItemId}}/status"
+              "raw": "https://foundx-ein3.onrender.com/api/items/{{createdItemId}}/status",
+              "protocol": "https",
+              "host": [
+                "foundx-ein3",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "api",
+                "items",
+                "{{createdItemId}}",
+                "status"
+              ]
             },
             "body": {
               "mode": "raw",
@@ -874,7 +1159,19 @@
               }
             ],
             "url": {
-              "raw": "https://foundx-ein3.onrender.com/api/items/{{createdItemId}}/status"
+              "raw": "https://foundx-ein3.onrender.com/api/items/{{createdItemId}}/status",
+              "protocol": "https",
+              "host": [
+                "foundx-ein3",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "api",
+                "items",
+                "{{createdItemId}}",
+                "status"
+              ]
             },
             "body": {
               "mode": "raw",
@@ -891,10 +1188,10 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Status is 200', () => pm.response.to.have.status(200));",
-                  "const mine = pm.environment.get('userId');",
+                  "const mine = pm.collectionVariables.get('userId');",
                   "const other = pm.response.json().data.items.find((i) => i.owner && i.owner.id !== mine);",
                   "pm.test('found a listing owned by someone else', () => pm.expect(other).to.be.an('object'));",
-                  "if (other) { pm.environment.set('otherItemId', other.id); }"
+                  "if (other) { pm.collectionVariables.set('otherItemId', other.id); }"
                 ]
               }
             }
@@ -908,7 +1205,17 @@
               }
             ],
             "url": {
-              "raw": "https://foundx-ein3.onrender.com/api/items"
+              "raw": "https://foundx-ein3.onrender.com/api/items",
+              "protocol": "https",
+              "host": [
+                "foundx-ein3",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "api",
+                "items"
+              ]
             }
           }
         },
@@ -939,7 +1246,18 @@
               }
             ],
             "url": {
-              "raw": "https://foundx-ein3.onrender.com/api/items/{{otherItemId}}"
+              "raw": "https://foundx-ein3.onrender.com/api/items/{{otherItemId}}",
+              "protocol": "https",
+              "host": [
+                "foundx-ein3",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "api",
+                "items",
+                "{{otherItemId}}"
+              ]
             },
             "body": {
               "mode": "raw",
@@ -957,7 +1275,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Status is 200', () => pm.response.to.have.status(200));",
-                  "pm.test('returns the deleted id', () => pm.expect(pm.response.json().data.id).to.eql(pm.environment.get('createdItemId')));"
+                  "pm.test('returns the deleted id', () => pm.expect(pm.response.json().data.id).to.eql(pm.collectionVariables.get('createdItemId')));"
                 ]
               }
             }
@@ -971,7 +1289,18 @@
               }
             ],
             "url": {
-              "raw": "https://foundx-ein3.onrender.com/api/items/{{createdItemId}}"
+              "raw": "https://foundx-ein3.onrender.com/api/items/{{createdItemId}}",
+              "protocol": "https",
+              "host": [
+                "foundx-ein3",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "api",
+                "items",
+                "{{createdItemId}}"
+              ]
             }
           }
         },
@@ -997,7 +1326,18 @@
               }
             ],
             "url": {
-              "raw": "https://foundx-ein3.onrender.com/api/items/{{createdItemId}}"
+              "raw": "https://foundx-ein3.onrender.com/api/items/{{createdItemId}}",
+              "protocol": "https",
+              "host": [
+                "foundx-ein3",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "api",
+                "items",
+                "{{createdItemId}}"
+              ]
             }
           }
         },
@@ -1023,7 +1363,18 @@
               }
             ],
             "url": {
-              "raw": "https://foundx-ein3.onrender.com/api/items/{{duplicateItemId}}"
+              "raw": "https://foundx-ein3.onrender.com/api/items/{{duplicateItemId}}",
+              "protocol": "https",
+              "host": [
+                "foundx-ein3",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "api",
+                "items",
+                "{{duplicateItemId}}"
+              ]
             },
             "description": "Keeps the database tidy so the collection can be re-run."
           }
@@ -1042,7 +1393,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Status is 201', () => pm.response.to.have.status(201));",
-                  "pm.environment.set('claimTargetItemId', pm.response.json().data.item.id);"
+                  "pm.collectionVariables.set('claimTargetItemId', pm.response.json().data.item.id);"
                 ]
               }
             }
@@ -1060,7 +1411,17 @@
               }
             ],
             "url": {
-              "raw": "https://foundx-ein3.onrender.com/api/items"
+              "raw": "https://foundx-ein3.onrender.com/api/items",
+              "protocol": "https",
+              "host": [
+                "foundx-ein3",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "api",
+                "items"
+              ]
             },
             "body": {
               "mode": "raw",
@@ -1078,8 +1439,8 @@
                 "exec": [
                   "pm.test('Status is 200', () => pm.response.to.have.status(200));",
                   "const b = pm.response.json();",
-                  "pm.environment.set('secondToken', b.data.access_token);",
-                  "pm.environment.set('secondUserId', b.data.user.id);",
+                  "pm.collectionVariables.set('secondToken', b.data.access_token);",
+                  "pm.collectionVariables.set('secondUserId', b.data.user.id);",
                   "pm.test('second user signed in', () => pm.expect(b.data.user.email).to.eql('ananya.rao@foundx.edu'));"
                 ]
               }
@@ -1098,7 +1459,18 @@
               }
             ],
             "url": {
-              "raw": "https://foundx-ein3.onrender.com/api/auth/login"
+              "raw": "https://foundx-ein3.onrender.com/api/auth/login",
+              "protocol": "https",
+              "host": [
+                "foundx-ein3",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
             },
             "body": {
               "mode": "raw",
@@ -1118,7 +1490,7 @@
                   "pm.test('Status is 201', () => pm.response.to.have.status(201));",
                   "const b = pm.response.json();",
                   "pm.test('claim starts as pending', () => pm.expect(b.data.claim.status).to.eql('pending'));",
-                  "pm.environment.set('claimId', b.data.claim.id);"
+                  "pm.collectionVariables.set('claimId', b.data.claim.id);"
                 ]
               }
             }
@@ -1136,7 +1508,19 @@
               }
             ],
             "url": {
-              "raw": "https://foundx-ein3.onrender.com/api/items/{{claimTargetItemId}}/claims"
+              "raw": "https://foundx-ein3.onrender.com/api/items/{{claimTargetItemId}}/claims",
+              "protocol": "https",
+              "host": [
+                "foundx-ein3",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "api",
+                "items",
+                "{{claimTargetItemId}}",
+                "claims"
+              ]
             },
             "body": {
               "mode": "raw",
@@ -1171,7 +1555,19 @@
               }
             ],
             "url": {
-              "raw": "https://foundx-ein3.onrender.com/api/items/{{claimTargetItemId}}/claims"
+              "raw": "https://foundx-ein3.onrender.com/api/items/{{claimTargetItemId}}/claims",
+              "protocol": "https",
+              "host": [
+                "foundx-ein3",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "api",
+                "items",
+                "{{claimTargetItemId}}",
+                "claims"
+              ]
             },
             "body": {
               "mode": "raw",
@@ -1206,7 +1602,19 @@
               }
             ],
             "url": {
-              "raw": "https://foundx-ein3.onrender.com/api/items/{{claimTargetItemId}}/claims"
+              "raw": "https://foundx-ein3.onrender.com/api/items/{{claimTargetItemId}}/claims",
+              "protocol": "https",
+              "host": [
+                "foundx-ein3",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "api",
+                "items",
+                "{{claimTargetItemId}}",
+                "claims"
+              ]
             },
             "body": {
               "mode": "raw",
@@ -1224,7 +1632,7 @@
                 "exec": [
                   "pm.test('Status is 200', () => pm.response.to.have.status(200));",
                   "const claims = pm.response.json().data.claims;",
-                  "pm.test('contains the claim just made', () => pm.expect(claims.some((c) => c.id === pm.environment.get('claimId'))).to.eql(true));"
+                  "pm.test('contains the claim just made', () => pm.expect(claims.some((c) => c.id === pm.collectionVariables.get('claimId'))).to.eql(true));"
                 ]
               }
             }
@@ -1238,7 +1646,18 @@
               }
             ],
             "url": {
-              "raw": "https://foundx-ein3.onrender.com/api/claims/mine"
+              "raw": "https://foundx-ein3.onrender.com/api/claims/mine",
+              "protocol": "https",
+              "host": [
+                "foundx-ein3",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "api",
+                "claims",
+                "mine"
+              ]
             }
           }
         },
@@ -1252,7 +1671,7 @@
                 "exec": [
                   "pm.test('Status is 200', () => pm.response.to.have.status(200));",
                   "const claims = pm.response.json().data.claims;",
-                  "pm.test('owner sees the incoming claim', () => pm.expect(claims.some((c) => c.id === pm.environment.get('claimId'))).to.eql(true));"
+                  "pm.test('owner sees the incoming claim', () => pm.expect(claims.some((c) => c.id === pm.collectionVariables.get('claimId'))).to.eql(true));"
                 ]
               }
             }
@@ -1266,7 +1685,18 @@
               }
             ],
             "url": {
-              "raw": "https://foundx-ein3.onrender.com/api/claims/received"
+              "raw": "https://foundx-ein3.onrender.com/api/claims/received",
+              "protocol": "https",
+              "host": [
+                "foundx-ein3",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "api",
+                "claims",
+                "received"
+              ]
             }
           }
         },
@@ -1297,7 +1727,19 @@
               }
             ],
             "url": {
-              "raw": "https://foundx-ein3.onrender.com/api/claims/{{claimId}}/status"
+              "raw": "https://foundx-ein3.onrender.com/api/claims/{{claimId}}/status",
+              "protocol": "https",
+              "host": [
+                "foundx-ein3",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "api",
+                "claims",
+                "{{claimId}}",
+                "status"
+              ]
             },
             "body": {
               "mode": "raw",
@@ -1334,7 +1776,19 @@
               }
             ],
             "url": {
-              "raw": "https://foundx-ein3.onrender.com/api/claims/{{claimId}}/status"
+              "raw": "https://foundx-ein3.onrender.com/api/claims/{{claimId}}/status",
+              "protocol": "https",
+              "host": [
+                "foundx-ein3",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "api",
+                "claims",
+                "{{claimId}}",
+                "status"
+              ]
             },
             "body": {
               "mode": "raw",
@@ -1365,7 +1819,18 @@
               }
             ],
             "url": {
-              "raw": "https://foundx-ein3.onrender.com/api/items/{{claimTargetItemId}}"
+              "raw": "https://foundx-ein3.onrender.com/api/items/{{claimTargetItemId}}",
+              "protocol": "https",
+              "host": [
+                "foundx-ein3",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "api",
+                "items",
+                "{{claimTargetItemId}}"
+              ]
             }
           }
         },
@@ -1396,7 +1861,19 @@
               }
             ],
             "url": {
-              "raw": "https://foundx-ein3.onrender.com/api/claims/{{claimId}}/status"
+              "raw": "https://foundx-ein3.onrender.com/api/claims/{{claimId}}/status",
+              "protocol": "https",
+              "host": [
+                "foundx-ein3",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "api",
+                "claims",
+                "{{claimId}}",
+                "status"
+              ]
             },
             "body": {
               "mode": "raw",
@@ -1428,7 +1905,17 @@
               }
             ],
             "url": {
-              "raw": "https://foundx-ein3.onrender.com/api/notifications"
+              "raw": "https://foundx-ein3.onrender.com/api/notifications",
+              "protocol": "https",
+              "host": [
+                "foundx-ein3",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "api",
+                "notifications"
+              ]
             }
           }
         },
@@ -1456,7 +1943,17 @@
               }
             ],
             "url": {
-              "raw": "https://foundx-ein3.onrender.com/api/notifications"
+              "raw": "https://foundx-ein3.onrender.com/api/notifications",
+              "protocol": "https",
+              "host": [
+                "foundx-ein3",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "api",
+                "notifications"
+              ]
             }
           }
         },
@@ -1483,7 +1980,18 @@
               }
             ],
             "url": {
-              "raw": "https://foundx-ein3.onrender.com/api/notifications/unread-count"
+              "raw": "https://foundx-ein3.onrender.com/api/notifications/unread-count",
+              "protocol": "https",
+              "host": [
+                "foundx-ein3",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "api",
+                "notifications",
+                "unread-count"
+              ]
             }
           }
         },
@@ -1509,7 +2017,18 @@
               }
             ],
             "url": {
-              "raw": "https://foundx-ein3.onrender.com/api/notifications/read-all"
+              "raw": "https://foundx-ein3.onrender.com/api/notifications/read-all",
+              "protocol": "https",
+              "host": [
+                "foundx-ein3",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "api",
+                "notifications",
+                "read-all"
+              ]
             }
           }
         },
@@ -1536,7 +2055,18 @@
               }
             ],
             "url": {
-              "raw": "https://foundx-ein3.onrender.com/api/notifications/unread-count"
+              "raw": "https://foundx-ein3.onrender.com/api/notifications/unread-count",
+              "protocol": "https",
+              "host": [
+                "foundx-ein3",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "api",
+                "notifications",
+                "unread-count"
+              ]
             }
           }
         },
@@ -1562,7 +2092,18 @@
               }
             ],
             "url": {
-              "raw": "https://foundx-ein3.onrender.com/api/items/{{claimTargetItemId}}"
+              "raw": "https://foundx-ein3.onrender.com/api/items/{{claimTargetItemId}}",
+              "protocol": "https",
+              "host": [
+                "foundx-ein3",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "api",
+                "items",
+                "{{claimTargetItemId}}"
+              ]
             }
           }
         }
@@ -1598,7 +2139,18 @@
               }
             ],
             "url": {
-              "raw": "https://foundx-ein3.onrender.com/api/admin/stats"
+              "raw": "https://foundx-ein3.onrender.com/api/admin/stats",
+              "protocol": "https",
+              "host": [
+                "foundx-ein3",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "stats"
+              ]
             }
           }
         },
@@ -1625,7 +2177,24 @@
               }
             ],
             "url": {
-              "raw": "https://foundx-ein3.onrender.com/api/admin/users?limit=10"
+              "raw": "https://foundx-ein3.onrender.com/api/admin/users?limit=10",
+              "protocol": "https",
+              "host": [
+                "foundx-ein3",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
             }
           }
         },
@@ -1652,7 +2221,23 @@
               }
             ],
             "url": {
-              "raw": "https://foundx-ein3.onrender.com/api/claims?limit=10"
+              "raw": "https://foundx-ein3.onrender.com/api/claims?limit=10",
+              "protocol": "https",
+              "host": [
+                "foundx-ein3",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "api",
+                "claims"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
             }
           }
         },
@@ -1679,7 +2264,18 @@
               }
             ],
             "url": {
-              "raw": "https://foundx-ein3.onrender.com/api/admin/stats"
+              "raw": "https://foundx-ein3.onrender.com/api/admin/stats",
+              "protocol": "https",
+              "host": [
+                "foundx-ein3",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "stats"
+              ]
             },
             "description": "Role-based access control: the student token is valid but not an administrator."
           }
@@ -1711,7 +2307,20 @@
               }
             ],
             "url": {
-              "raw": "https://foundx-ein3.onrender.com/api/admin/items/{{itemId}}/status"
+              "raw": "https://foundx-ein3.onrender.com/api/admin/items/{{itemId}}/status",
+              "protocol": "https",
+              "host": [
+                "foundx-ein3",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "items",
+                "{{itemId}}",
+                "status"
+              ]
             },
             "body": {
               "mode": "raw",
@@ -1744,7 +2353,23 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "https://foundx-ein3.onrender.com/api/items?type=stolen"
+              "raw": "https://foundx-ein3.onrender.com/api/items?type=stolen",
+              "protocol": "https",
+              "host": [
+                "foundx-ein3",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "api",
+                "items"
+              ],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "stolen"
+                }
+              ]
             }
           }
         },
@@ -1766,7 +2391,23 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "https://foundx-ein3.onrender.com/api/items?category=teleporters"
+              "raw": "https://foundx-ein3.onrender.com/api/items?category=teleporters",
+              "protocol": "https",
+              "host": [
+                "foundx-ein3",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "api",
+                "items"
+              ],
+              "query": [
+                {
+                  "key": "category",
+                  "value": "teleporters"
+                }
+              ]
             }
           }
         },
@@ -1802,7 +2443,18 @@
               "raw": "{\n  \"full_name\": \"X\",\n  \"email\": \"not-an-email\",\n  \"password\": \"123\"\n}"
             },
             "url": {
-              "raw": "https://foundx-ein3.onrender.com/api/auth/register"
+              "raw": "https://foundx-ein3.onrender.com/api/auth/register",
+              "protocol": "https",
+              "host": [
+                "foundx-ein3",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
             }
           }
         },
@@ -1833,7 +2485,18 @@
               "raw": "{\n  \"email\": \"{{userEmail}}\",\n  \"password\": \"definitely-wrong\"\n}"
             },
             "url": {
-              "raw": "https://foundx-ein3.onrender.com/api/auth/login"
+              "raw": "https://foundx-ein3.onrender.com/api/auth/login",
+              "protocol": "https",
+              "host": [
+                "foundx-ein3",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
             }
           }
         },
@@ -1864,7 +2527,18 @@
               "raw": "{\n  \"full_name\": \"Duplicate Tester\",\n  \"email\": \"{{userEmail}}\",\n  \"password\": \"FoundX@2026\"\n}"
             },
             "url": {
-              "raw": "https://foundx-ein3.onrender.com/api/auth/register"
+              "raw": "https://foundx-ein3.onrender.com/api/auth/register",
+              "protocol": "https",
+              "host": [
+                "foundx-ein3",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
             }
           }
         },
@@ -1886,7 +2560,17 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "https://foundx-ein3.onrender.com/api/does-not-exist"
+              "raw": "https://foundx-ein3.onrender.com/api/does-not-exist",
+              "protocol": "https",
+              "host": [
+                "foundx-ein3",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "api",
+                "does-not-exist"
+              ]
             }
           }
         }
@@ -1913,7 +2597,18 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "https://foundx-ein3.onrender.com/api/auth/me"
+              "raw": "https://foundx-ein3.onrender.com/api/auth/me",
+              "protocol": "https",
+              "host": [
+                "foundx-ein3",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ]
             }
           }
         },
@@ -1940,7 +2635,18 @@
               }
             ],
             "url": {
-              "raw": "https://foundx-ein3.onrender.com/api/auth/me"
+              "raw": "https://foundx-ein3.onrender.com/api/auth/me",
+              "protocol": "https",
+              "host": [
+                "foundx-ein3",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ]
             }
           }
         },
@@ -1970,7 +2676,18 @@
               "raw": "{\n  \"full_name\": \"Hacker\"\n}"
             },
             "url": {
-              "raw": "https://foundx-ein3.onrender.com/api/auth/me"
+              "raw": "https://foundx-ein3.onrender.com/api/auth/me",
+              "protocol": "https",
+              "host": [
+                "foundx-ein3",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ]
             }
           }
         }
@@ -2002,7 +2719,18 @@
               }
             ],
             "url": {
-              "raw": "https://foundx-ein3.onrender.com/api/auth/logout"
+              "raw": "https://foundx-ein3.onrender.com/api/auth/logout",
+              "protocol": "https",
+              "host": [
+                "foundx-ein3",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "logout"
+              ]
             }
           }
         },
@@ -2029,7 +2757,18 @@
               }
             ],
             "url": {
-              "raw": "https://foundx-ein3.onrender.com/api/auth/me"
+              "raw": "https://foundx-ein3.onrender.com/api/auth/me",
+              "protocol": "https",
+              "host": [
+                "foundx-ein3",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ]
             }
           }
         }

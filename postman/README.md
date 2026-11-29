@@ -10,7 +10,9 @@ Two files, imported together:
 ## Import
 
 1. Postman → **Import** → **File** → select `FoundX.postman_collection.json`.
-2. Collection → **Run** → **Run FoundX**.
+2. Delete any older FoundX collection first, so the Runner cannot pick a stale copy.
+3. Collection → **Run** → **Run FoundX**. Leave the Runner's Environment as **No Environment** —
+   the collection keeps its own variables.
 
 That is all. The collection targets the live site (`https://foundx-ein3.onrender.com`) by default,
 so no local server and no environment are needed. The environment file is optional — import it only
@@ -88,6 +90,9 @@ may take ~30 seconds — let it finish rather than stopping the run. To test loc
   same database.
 * Uploading a photo is not in the collection because it needs a local file: switch the create
   request body to **form-data** and add a file field named `image` if you want to demonstrate it.
-* If `baseUrl` is ever unresolved, the collection falls back to the deployed URL instead of
-  failing — you will not see 62 "No response" errors.
+* Each request stores its URL as `raw` + `protocol` + `host` + `path` (+ `query`), which is how
+  Postman itself saves a request. A URL stored as `raw` only is displayed as blank by the app and
+  sends nothing.
+* Tokens and ids are kept in collection variables, not environment variables, so no environment
+  has to be selected.
 * Open the live site in a browser once before running, to wake the free instance.
