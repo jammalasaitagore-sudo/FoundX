@@ -74,6 +74,15 @@ Accounts (password `FoundX@2026` for all):
 
 ---
 
+## 4b. Check everything at once
+
+```bash
+npm run doctor
+```
+
+Verifies Node, the `.env`, the Supabase connection, all five tables, the seed data, the storage
+bucket, student and admin login, and SMTP. Every line prints PASS, FAIL or SKIP with the reason.
+
 ## 5. Start the server
 
 ```bash

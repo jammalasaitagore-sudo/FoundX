@@ -20,9 +20,17 @@ function record(name, ok, detail = '') {
   console.log(`  ${mark}  ${name}${detail ? '  —  ' + detail : ''}`);
 }
 
+function friendlyError(error) {
+  const message = error?.message ?? String(error);
+  if (/fetch failed|ENOTFOUND|ECONNREFUSED|timeout/i.test(message)) {
+    return `cannot reach ${env.supabaseUrl} — check the URL and your internet connection`;
+  }
+  return message;
+}
+
 async function countRows(table) {
   const { count, error } = await supabaseAdmin.from(table).select('id', { count: 'exact', head: true });
-  if (error) return { error: error.message };
+  if (error) return { error: friendlyError(error) };
   return { count: count ?? 0 };
 }
 

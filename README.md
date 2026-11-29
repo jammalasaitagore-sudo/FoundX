@@ -342,6 +342,7 @@ category or building match, with a `match_score`. Each matched owner receives a
 ## 9. Testing
 
 ```bash
+npm run doctor       # one command: env, database, schema, seed, storage, auth, SMTP
 npm run smoke        # 12 checks against a running server
 ```
 
