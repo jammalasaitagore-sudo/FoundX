@@ -27,7 +27,9 @@ cloud host.
 **Just want to run it?** [`QUICKSTART.md`](QUICKSTART.md) has the commands in order — install,
 write `.env` with one command, seed, start, test in Postman, push.
 
-Detailed per-phase notes live in [`docs/PHASES.md`](docs/PHASES.md).
+Detailed per-phase notes live in [`docs/PHASES.md`](docs/PHASES.md). The measured facts, schema
+tables, test results and screenshot checklist for the project report are collected in
+[`docs/REPORT-CONTENT.md`](docs/REPORT-CONTENT.md).
 
 ---
 
