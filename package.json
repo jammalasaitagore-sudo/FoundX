@@ -14,7 +14,8 @@
     "seed": "node scripts/seed.js",
     "smoke": "node scripts/smoke-test.js",
     "configure": "node scripts/configure.mjs",
-    "email:test": "node scripts/test-email.js"
+    "email:test": "node scripts/test-email.js",
+    "doctor": "node scripts/doctor.js"
   },
   "keywords": [
     "lost-and-found",
