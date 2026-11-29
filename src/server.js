@@ -50,6 +50,22 @@ const server = app.listen(env.port, () => {
 // it. On a database that already has items this is a single count query.
 void bootstrapIfEmpty();
 
+server.on('error', (error) => {
+  if (error.code === 'EADDRINUSE') {
+    console.error('');
+    console.error(`[FoundX] Port ${env.port} is already in use.`);
+    console.error('  Another server is probably still running in a different window.');
+    console.error('  Close it, or change PORT in .env (for example PORT=4001) and start again.');
+    console.error('');
+    process.exit(1);
+  }
+  if (error.code === 'EACCES') {
+    console.error(`[FoundX] Permission denied on port ${env.port}. Ports below 1024 need admin rights.`);
+    process.exit(1);
+  }
+  throw error;
+});
+
 function shutdown(signal) {
   console.log(`\n[FoundX] ${signal} received, closing server...`);
   server.close(() => process.exit(0));
