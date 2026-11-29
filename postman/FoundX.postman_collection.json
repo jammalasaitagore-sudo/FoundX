@@ -866,7 +866,8 @@
                   "const body = pm.response.json();",
                   "pm.test('duplicate detection found a match', () => pm.expect(body.data.possible_duplicates.length).to.be.above(0));",
                   "pm.test('match carries a score', () => pm.expect(body.data.possible_duplicates[0].match_score).to.be.above(0));",
-                  "pm.test('owners were notified', () => pm.expect(body.data.notifications_sent).to.be.at.least(1));",
+                  "pm.test('the match belongs to another student', () => pm.expect(body.data.possible_duplicates[0].user_id).to.not.eql(pm.collectionVariables.get('userId')));",
+                  "pm.test('that owner was notified', () => pm.expect(body.data.notifications_sent).to.be.at.least(1));",
                   "pm.collectionVariables.set('duplicateItemId', body.data.item.id);"
                 ]
               }
@@ -899,9 +900,9 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"title\": \"Lost black Dell Inspiron laptop bag with charger\",\n  \"description\": \"I lost my Dell laptop bag with the charger and a blue notebook somewhere in the Central Library.\",\n  \"listing_type\": \"lost\",\n  \"category\": \"electronics\",\n  \"location\": \"Central Library, 2nd floor\",\n  \"campus_building\": \"Central Library\",\n  \"event_date\": \"2026-11-28\"\n}"
+              "raw": "{\n  \"title\": \"Lost grey Wildcraft backpack with textbooks\",\n  \"description\": \"I lost my grey Wildcraft backpack near the auditorium. It has two textbooks and a geometry box inside.\",\n  \"listing_type\": \"lost\",\n  \"category\": \"bags\",\n  \"location\": \"Auditorium, row F\",\n  \"campus_building\": \"Auditorium\",\n  \"event_date\": \"2026-11-27\"\n}"
             },
-            "description": "Custom feature: the API compares the new report against recent listings of the opposite type and returns possible matches."
+            "description": "Custom feature. Reports a LOST Wildcraft backpack, which matches the seeded FOUND backpack owned by another student, so a duplicate_alert notification is actually sent. Reporting an item that only matches your own listings correctly sends no notification - the API never notifies you about yourself."
           }
         },
         {
