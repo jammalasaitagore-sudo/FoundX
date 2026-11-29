@@ -2,13 +2,13 @@
   "info": {
     "_postman_id": "7b1f9c2a-4d3e-4a6b-9f21-foundx0001",
     "name": "FoundX - Campus Lost and Found API",
-    "description": "FoundX - Campus Lost and Found API. 62 requests, 92 assertions.\n\nBEFORE YOU RUN\n1. Import this collection AND one environment file (FoundX-Local or FoundX-Render).\n2. Select that environment in the top-right dropdown. In the Collection Runner there is a separate 'Environment' selector - set it there too, it defaults to 'none'.\n3. Start the server (npm start) if you are using FoundX - Local.\n\nIf baseUrl is missing, every request fails with 'No response' - the collection now stops with an explicit message telling you to pick an environment.\n\nDemo accounts (npm run seed, password FoundX@2026):\n  sai.tagore@foundx.edu   ananya.rao@foundx.edu   vikram.nair@foundx.edu   admin@foundx.edu",
+    "description": "FoundX - Campus Lost and Found API. 62 requests, 92 assertions.\n\nTARGETS THE LIVE SITE BY DEFAULT: https://foundx-ein3.onrender.com\nNo local server and no environment are required - just import and run.\n\nHOW TO RUN\n1. Import FoundX.postman_collection.json (the environment file is optional).\n2. Collection -> Run -> Run FoundX.\n3. The first request may take up to 30 seconds: free Render instances sleep when idle.\n\nTo test locally instead, set the baseUrl variable to http://localhost:4000.\n\nDemo accounts (password FoundX@2026):\n  sai.tagore@foundx.edu   ananya.rao@foundx.edu   vikram.nair@foundx.edu   admin@foundx.edu",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
     {
       "key": "baseUrl",
-      "value": "http://localhost:4000",
+      "value": "https://foundx-ein3.onrender.com",
       "type": "default"
     },
     {
@@ -2042,10 +2042,10 @@
       "script": {
         "type": "text/javascript",
         "exec": [
-          "// If no environment is selected, fall back to localhost so the run still works.",
+          "// Target the deployed site by default - no local server required.",
           "let baseUrl = String(pm.variables.get('baseUrl') || '');",
           "if (!baseUrl || baseUrl.includes('{{')) {",
-          "    baseUrl = 'http://localhost:4000';",
+          "    baseUrl = 'https://foundx-ein3.onrender.com';",
           "    pm.variables.set('baseUrl', baseUrl);",
           "    console.warn('baseUrl was not set - defaulted to ' + baseUrl);",
           "}",

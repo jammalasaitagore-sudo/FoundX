@@ -9,17 +9,18 @@ Two files, imported together:
 
 ## Import
 
-1. Postman → **Import** → **File** → select both files at once.
-2. Top-right environment dropdown → choose **FoundX**.
-3. Collection → **Run** → in the Runner, set its own **Environment** row to **FoundX** as well
-   (it defaults to "none", which is the most common reason for a wall of failures).
-4. **Run FoundX**.
+1. Postman → **Import** → **File** → select `FoundX.postman_collection.json`.
+2. Collection → **Run** → **Run FoundX**.
+
+That is all. The collection targets the live site (`https://foundx-ein3.onrender.com`) by default,
+so no local server and no environment are needed. The environment file is optional — import it only
+if you want to switch between the deployed site and localhost.
 
 All values live in the environment: base URL, demo credentials, tokens and ids. Nothing is
 hard-coded in a request.
 
-To test the deployed site instead of localhost, open the environment and change `baseUrl` to
-`https://foundx-ein3.onrender.com`.
+To test locally instead, change the `baseUrl` collection variable to `http://localhost:4000` and
+start the server with `npm start`.
 
 ## Demo accounts
 
@@ -74,9 +75,9 @@ variables — or just run the whole collection, which is the point.
 
 ## Switching to the deployed site
 
-Change `baseUrl` in the environment to `https://foundx-ein3.onrender.com` and run again. If the
-free instance was asleep, the first request may take ~30 seconds — let it finish. Change it back to
-`http://localhost:4000` to test locally.
+The default target is already the deployed site. If the free instance was asleep, the first request
+may take ~30 seconds — let it finish rather than stopping the run. To test locally, set `baseUrl` to
+`http://localhost:4000` and run `npm start`.
 
 ## Notes
 
@@ -86,5 +87,6 @@ free instance was asleep, the first request may take ~30 seconds — let it fini
   same database.
 * Uploading a photo is not in the collection because it needs a local file: switch the create
   request body to **form-data** and add a file field named `image` if you want to demonstrate it.
-* If `baseUrl` is unresolved, the collection stops immediately with a message telling you to pick
-  the environment — you will not get 62 "No response" failures.
+* If `baseUrl` is ever unresolved, the collection falls back to the deployed URL instead of
+  failing — you will not see 62 "No response" errors.
+* Open the live site in a browser once before running, to wake the free instance.
