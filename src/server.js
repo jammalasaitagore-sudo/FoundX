@@ -5,7 +5,7 @@ import { supabaseAdmin } from './config/supabase.js';
 /**
  * One-time bootstrap for hosts without a shell (free Render instances).
  * When SEED_ON_START=true and the items table is empty, the demo accounts and
- * sample listings are created before the server starts accepting traffic.
+ * sample listings are created right after the server starts listening.
  * Safe to leave enabled: it never touches a database that already has items.
  */
 async function bootstrapIfEmpty() {
@@ -34,8 +34,6 @@ async function bootstrapIfEmpty() {
   }
 }
 
-await bootstrapIfEmpty();
-
 const server = app.listen(env.port, () => {
   console.log('');
   console.log('  FoundX - Campus Lost and Found Portal');
@@ -47,6 +45,10 @@ const server = app.listen(env.port, () => {
   console.log(`  Mode     : ${env.nodeEnv}`);
   console.log('');
 });
+
+// Seeding runs AFTER the port is open, so a host health check never waits for
+// it. On a database that already has items this is a single count query.
+void bootstrapIfEmpty();
 
 function shutdown(signal) {
   console.log(`\n[FoundX] ${signal} received, closing server...`);

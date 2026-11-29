@@ -381,11 +381,20 @@ Health check  : /api/health
 ```
 
 Environment variables to set in Render: `SUPABASE_URL`, `SUPABASE_ANON_KEY`,
-`SUPABASE_SERVICE_ROLE_KEY`, `SEED_ON_START=true`, `CORS_ORIGINS` (the deployed URL).
+`SUPABASE_SERVICE_ROLE_KEY`, `PUBLIC_URL` (the deployed URL), and the `SMTP_*` set if you want
+email. Use `SMTP_PORT=2525` — Render blocks outbound 587.
 
 `SEED_ON_START=true` fills an empty database with the demo accounts and 12 sample items on the
-first boot, so no shell access or local setup is needed. It never touches a database that
-already contains items; set it to `false` once the data is in place.
+first boot, so no shell access or local setup is needed. It runs *after* the port opens, so the
+health check never waits for it. It never touches a database that already contains items; set it
+to `false` once the data is in place.
+
+After deploying, verify with:
+
+```bash
+set BASE_URL=https://your-service.onrender.com
+npm run smoke
+```
 
 ---
 
