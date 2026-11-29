@@ -34,8 +34,8 @@ async function main() {
 
   // `node scripts/configure.mjs --smtp host port user pass` updates only SMTP.
   if (smtpIndex !== -1) {
-    const [host, port, user, pass] = args.slice(smtpIndex + 1);
-    return writeSmtpOnly({ host, port, user, pass });
+    const [host, port, user, pass, from] = args.slice(smtpIndex + 1);
+    return writeSmtpOnly({ host, port, user, pass, from });
   }
 
   let [url, anonKey, secretKey] = args;
@@ -110,10 +110,11 @@ SMTP_FROM=${keep('SMTP_FROM', '')}
 }
 
 /** Updates only the SMTP lines, leaving everything else untouched. */
-function writeSmtpOnly({ host, port, user, pass }) {
+function writeSmtpOnly({ host, port, user, pass, from }) {
   if (!host || !user || !pass) {
-    console.error('\nUsage: node scripts/configure.mjs --smtp <host> <port> <user> <password>');
-    console.error('Example: node scripts/configure.mjs --smtp smtp.gmail.com 587 you@gmail.com abcd efgh ijkl mnop\n');
+    console.error('\nUsage: node scripts/configure.mjs --smtp <host> <port> <user> <password> [\"Name <verified@email>\"]');
+    console.error('Example: node scripts/configure.mjs --smtp smtp.gmail.com 587 you@gmail.com APP_PASSWORD');
+    console.error('Example: node scripts/configure.mjs --smtp smtp-relay.brevo.com 587 1234@smtp-brevo.com SMTP_KEY "FoundX <you@gmail.com>"\n');
     process.exit(1);
   }
 
@@ -134,7 +135,12 @@ function writeSmtpOnly({ host, port, user, pass }) {
   setKey('SMTP_SECURE', String(port) === '465' ? 'true' : 'false');
   setKey('SMTP_USER', user);
   setKey('SMTP_PASS', pass);
-  if (!/^SMTP_FROM=/m.test(contents)) setKey('SMTP_FROM', `FoundX <${user}>`);
+  if (from) {
+    // A verified sender address is mandatory at Brevo, SendGrid and most providers.
+    setKey('SMTP_FROM', from.includes('<') ? from : `FoundX <${from}>`);
+  } else if (!/^SMTP_FROM=.+$/m.test(contents)) {
+    setKey('SMTP_FROM', `FoundX <${user}>`);
+  }
 
   fs.writeFileSync(envPath, contents, { mode: 0o600 });
 
@@ -143,6 +149,8 @@ function writeSmtpOnly({ host, port, user, pass }) {
   console.log('  SMTP_PORT : ' + (port || '587'));
   console.log('  SMTP_USER : ' + user);
   console.log('  SMTP_PASS : ' + mask(pass));
+  const savedFrom = (contents.match(/^SMTP_FROM=(.*)$/m) ?? [])[1];
+  console.log('  SMTP_FROM : ' + (savedFrom || '(not set)'));
   console.log('\nNext: npm run email:test   (sends a test email to SMTP_USER)\n');
 }
 
