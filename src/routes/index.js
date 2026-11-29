@@ -1,20 +1,24 @@
 import { Router } from 'express';
 import authRoutes from './auth.routes.js';
+import claimRoutes from './claims.routes.js';
 import itemRoutes from './items.routes.js';
 import metaRoutes from './meta.routes.js';
+import notificationRoutes from './notifications.routes.js';
 
 const router = Router();
 
 router.use('/auth', authRoutes);
 router.use('/items', itemRoutes);
 router.use('/meta', metaRoutes);
+router.use('/claims', claimRoutes);
+router.use('/notifications', notificationRoutes);
 
 /** Route index - handy during the viva demo. */
 router.get('/', (_req, res) => {
   res.json({
     success: true,
     name: 'FoundX API',
-    version: '1.1.0 (Phase 2)',
+    version: '1.2.0 (Phase 3)',
     endpoints: {
       health: 'GET /api/health',
       auth: {
@@ -33,6 +37,22 @@ router.get('/', (_req, res) => {
         updateStatus: 'PATCH /api/items/:id/status',
         replaceImage: 'PUT /api/items/:id/image (multipart, field "image")',
         remove: 'DELETE /api/items/:id',
+        claims: 'GET|POST /api/items/:id/claims',
+      },
+      claims: {
+        submit: 'POST /api/items/:id/claims',
+        mine: 'GET /api/claims/mine',
+        received: 'GET /api/claims/received',
+        detail: 'GET /api/claims/:id',
+        review: 'PATCH /api/claims/:id/status (approved|rejected)',
+        withdraw: 'DELETE /api/claims/:id',
+        all: 'GET /api/claims (admin)',
+      },
+      notifications: {
+        list: 'GET /api/notifications?unread_only=true',
+        unreadCount: 'GET /api/notifications/unread-count',
+        markRead: 'PATCH /api/notifications/:id/read',
+        markAllRead: 'POST /api/notifications/read-all',
       },
       meta: {
         categories: 'GET /api/meta/categories',

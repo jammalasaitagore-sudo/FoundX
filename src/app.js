@@ -86,7 +86,7 @@ app.get('/api/health', async (_req, res) => {
     data: {
       status: database === 'connected' ? 'ok' : 'degraded',
       service: 'FoundX API',
-      version: '1.1.0',
+      version: '1.2.0',
       environment: env.nodeEnv,
       database,
       latency_ms: Date.now() - startedAt,

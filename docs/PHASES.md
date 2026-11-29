@@ -85,16 +85,33 @@ Verified offline (no database needed): 20/20 schema validation checks and 10/10 
 checks — auth guards on all five write routes, multipart handled without crashing, malformed uuid
 returns 400, forged token returns 401.
 
-## Phase 3 — Claims and notifications (next)
+## Phase 3 — Claims and notifications (complete)
 
-* `POST /api/items/:id/claims` — submit a claim (blocked for your own listing, duplicates and
-  non-open items).
-* `GET /api/claims/mine`, `GET /api/claims/received`, `GET /api/claims/:id`.
-* `PATCH /api/claims/:id/status` — approve / reject with a review note; approving auto-sets the
-  item to `claimed` and notifies both parties.
-* `GET /api/notifications`, `PATCH /api/notifications/:id/read`, mark-all-read.
+**Goal:** a finder and an owner can be connected through a claim, with a review step and in-app
+notifications on both sides.
 
----
+Delivered:
+
+* `POST /api/items/:id/claims` — submit a claim. Rejected when the item is your own, when the item
+  is archived/resolved, and on a second claim for the same item (`409`, backed by the
+  `claims_unique_per_user` constraint so the database enforces it too).
+* `GET /api/claims/mine`, `GET /api/claims/received`, `GET /api/claims/:id`,
+  `GET /api/items/:id/claims`, and an admin-only `GET /api/claims` with `status` / `item_id`
+  filters and pagination.
+* `PATCH /api/claims/:id/status` — the item owner (or an admin) approves or rejects with an
+  optional `review_note`. Approving:
+  1. moves the item to `claimed` if it was `open`,
+  2. auto-rejects the other pending claims with an explanatory note,
+  3. notifies the claimant, and notifies each auto-rejected claimant.
+* `DELETE /api/claims/:id` — the claimant withdraws a pending claim (`cancelled`) and the owner is
+  notified.
+* Notifications API: list with `unread_only` and `unread_count`, `unread-count` for the badge,
+  `PATCH /:id/read`, `POST /read-all`.
+* `src/utils/notify.js` centralises notification inserts and never lets a notification failure
+  break the request that triggered it.
+
+Verified offline: 16/16 route checks — every claims and notification endpoint returns `401`
+without a token, a forged token is rejected, and the API index advertises the new routes.
 
 ## Phase 4 — Front-end and dashboards
 

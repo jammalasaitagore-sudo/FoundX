@@ -19,9 +19,9 @@ cloud host.
 |-------|-------|--------|
 | **Phase 1** | Repository scaffold, Express app, Supabase schema + RLS + storage, categories seed, authentication API, items read/search API, health check | ✅ Complete |
 | **Phase 2** | Items create / update / delete, status workflow, image upload to Supabase Storage, duplicate-item alerts | ✅ Complete |
-| Phase 3 | Claims workflow (submit → review → approve/reject), notifications | ⏳ Next |
-| Phase 4 | Front-end: home, browse/search, item detail, auth pages, user dashboard, admin dashboard + charts | ⏳ |
-| Phase 5 | Report draft, README polish, final deployment | ⏳ (Postman collection already included: 39 requests) |
+| **Phase 3** | Claims workflow (submit → review → approve/reject), notifications, item auto-status | ✅ Complete |
+| Phase 4 | Front-end: home, browse/search, item detail, auth pages, user dashboard, admin dashboard + charts | ⏳ Next |
+| Phase 5 | Report draft, README polish, final deployment | ⏳ (Postman collection already included: 56 requests) |
 
 **Just want to run it?** [`QUICKSTART.md`](QUICKSTART.md) has the commands in order — install,
 write `.env` with one command, seed, start, test in Postman, push.
@@ -188,6 +188,31 @@ All responses share one shape:
 | DELETE | `/items/:id` | – | Deletes the item, its claims (cascade) and its image |
 
 Every write route checks ownership: the poster or an administrator, otherwise `403`.
+
+### Claims (Phase 3)
+
+| Method | Endpoint | Auth | Notes |
+|--------|----------|------|-------|
+| POST | `/items/:id/claims` | Bearer | Submit a claim. Blocked for your own listing, closed items, and a second claim on the same item (409) |
+| GET | `/items/:id/claims` | Owner/admin | All claims on one listing |
+| GET | `/claims/mine` | Bearer | Claims I submitted |
+| GET | `/claims/received` | Bearer | Claims on my listings |
+| GET | `/claims/:id` | Claimant/owner/admin | One claim |
+| PATCH | `/claims/:id/status` | Owner/admin | `approved` or `rejected`, with optional `review_note`. Approving sets the item to `claimed` and closes competing claims |
+| DELETE | `/claims/:id` | Claimant | Withdraw a pending claim (status becomes `cancelled`) |
+| GET | `/claims` | Admin | Every claim, filterable by `status` and `item_id` |
+
+### Notifications (Phase 3)
+
+| Method | Endpoint | Auth | Notes |
+|--------|----------|------|-------|
+| GET | `/notifications` | Bearer | Paginated, `unread_only=true` supported, returns `unread_count` |
+| GET | `/notifications/unread-count` | Bearer | For the navbar badge |
+| PATCH | `/notifications/:id/read` | Bearer | Mark one as read |
+| POST | `/notifications/read-all` | Bearer | Mark everything as read |
+
+Notifications are created automatically: `claim_received` for the owner, `claim_approved` /
+`claim_rejected` for the claimant, `duplicate_alert` for matched listings.
 
 ### Meta
 

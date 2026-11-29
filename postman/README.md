@@ -13,7 +13,7 @@
 
 1. Make sure the server is running (`npm start`) and the database is seeded (`npm run seed`).
 2. Select the collection → **Run** (Collection Runner) → **Run FoundX**.
-3. All 39 requests execute in order and the summary shows **passed / failed** counts.
+3. All 56 requests execute in order and the summary shows **passed / failed** counts.
 
 Order matters: *Login* stores the token used by the protected requests, and *Logout* revokes it
 so the final request can prove the token is dead. The runner executes folders top to bottom, so
@@ -28,13 +28,14 @@ just use the default order.
 | 3. Items | 5 | Retrieval, keyword search, multi-filter + date sort, detail, 404 |
 | 4. Meta | 3 | Categories, buildings, statistics |
 | 5. Items - write | 13 | Create (JSON), duplicate alert, update, invalid update, status transitions, ownership 403, delete, 404 |
-| 6. Invalid input | 6 | 400 validation, unknown category, duplicate email, wrong password, unknown route |
-| 7. Unauthorised access | 3 | 401 without token, 401 with forged token, protected PATCH blocked |
-| 8. Logout | 2 | Session revoked, token rejected afterwards |
+| 6. Claims & notifications | 17 | Two-user claim flow: submit, duplicate 409, self-claim 400, review 403, approve, item auto-claimed, notifications |
+| 7. Invalid input | 6 | 400 validation, unknown category, duplicate email, wrong password, unknown route |
+| 8. Unauthorised access | 3 | 401 without token, 401 with forged token, protected PATCH blocked |
+| 9. Logout | 2 | Session revoked, token rejected afterwards |
 
-That is 39 requests, well past the 8 required test cases, and it covers every category the
+That is 56 requests, well past the 8 required test cases, and it covers every category the
 brief asks for: successful requests, invalid input, item retrieval, updates, unauthorised access
-and claim submission (added with Phase 3).
+and the full claim lifecycle.
 
 ## Saving evidence for the report
 
@@ -52,6 +53,14 @@ and claim submission (added with Phase 3).
 * The duplicate-alert request deliberately describes the same object as a seeded listing, so it
   returns a non-empty `possible_duplicates` array and notifies that owner.
 * The collection deletes what it creates at the end, so it can be run repeatedly.
+
+## Phase 3 notes
+
+* The claims folder needs **two users**, so it logs in as `ananya.rao@foundx.edu` mid-run and
+  keeps that token in a second variable. The owner token stays in `accessToken`.
+* The order is deliberate: create item → second login → claim → owner approves → item becomes
+  `claimed` → notifications appear. Every step asserts on the previous one.
+* The last request deletes the test item, so the run leaves the database as it found it.
 
 ## Re-running
 
