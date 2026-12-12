@@ -13,8 +13,8 @@ import {
   withBusy,
 } from './ui.js';
 
-requireLogin();
 renderHeader();
+requireLogin();
 
 const user = session.user;
 qs('#welcome').textContent = `Hi, ${user?.full_name?.split(' ')[0] ?? 'student'}`;

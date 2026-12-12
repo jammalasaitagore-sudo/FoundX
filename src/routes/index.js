@@ -20,7 +20,7 @@ router.get('/', (_req, res) => {
   res.json({
     success: true,
     name: 'FoundX API',
-    version: '1.6.0',
+    version: '1.6.1',
     endpoints: {
       health: 'GET /api/health',
       auth: {

@@ -13,8 +13,8 @@ import {
   withBusy,
 } from './ui.js';
 
-requireAdmin();
 renderHeader();
+requireAdmin();
 
 const panels = {
   items: qs('#tab-items'),

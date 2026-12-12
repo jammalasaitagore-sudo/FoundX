@@ -11,8 +11,8 @@ import {
   withBusy,
 } from './ui.js';
 
-requireLogin();
 renderHeader();
+requireLogin();
 
 const form = qs('#report-form');
 const alertHost = qs('#form-alert');
