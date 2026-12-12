@@ -12,7 +12,22 @@
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%234f46e5'/><text x='50' y='72' font-size='62' font-family='sans-serif' font-weight='bold' fill='white' text-anchor='middle'>F</text></svg>" />
   </head>
   <body>
-    <header id="app-header"></header>
+    <header id="app-header">
+      <!-- Static navigation: present even before the modules load, so the site
+           is always navigable. js/ui.js enhances this with the session state. -->
+      <div class="container header-inner">
+        <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">F</span><span>Found<span class="brand-x">X</span></span></a>
+        <nav class="nav" id="primary-nav" aria-label="Primary">
+          <a href="/browse.html">Browse</a>
+          <a href="/report.html">Report an item</a>
+          <a href="/dashboard.html">Dashboard</a>
+        </nav>
+        <div class="header-actions">
+          <a class="btn btn-ghost btn-sm" href="/login.html">Log in</a>
+          <a class="btn btn-sm" href="/register.html">Sign up</a>
+        </div>
+      </div>
+    </header>
 
     <main>
       <section class="hero">
