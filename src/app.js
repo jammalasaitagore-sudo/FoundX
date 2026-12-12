@@ -102,7 +102,7 @@ app.get('/api/health', async (_req, res) => {
     data: {
       status: database === 'connected' ? 'ok' : 'degraded',
       service: 'FoundX API',
-      version: '1.6.2',
+      version: '1.6.3',
       environment: env.nodeEnv,
       database,
       ...(detail ? { database_error: detail } : {}),
@@ -119,6 +119,14 @@ app.use(express.static(publicDir, { extensions: ['html'] }));
 
 // Older notification links used /items/:id; keep them working.
 app.get('/items/:id', (req, res) => res.redirect(301, `/item.html?id=${encodeURIComponent(req.params.id)}`));
+
+// A browser that mistypes a URL must get a real page, not raw JSON.
+// API clients (Accept: application/json) still receive the JSON error.
+app.get('*', (req, res, next) => {
+  if (req.path.startsWith('/api')) return next();
+  if (!req.accepts('html')) return next();
+  res.status(404).sendFile(path.join(publicDir, '404.html'));
+});
 
 app.use(notFoundHandler);
 app.use(errorHandler);
