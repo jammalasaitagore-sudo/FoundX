@@ -50,6 +50,8 @@ function toastHost() {
   if (!host) {
     host = document.createElement('div');
     host.id = 'toasts';
+    host.setAttribute('role', 'status');
+    host.setAttribute('aria-live', 'polite');
     document.body.appendChild(host);
   }
   return host;
@@ -128,7 +130,7 @@ export function renderHeader() {
         <span class="brand-mark" aria-hidden="true">F</span>
         <span>Found<span class="brand-x">X</span></span>
       </a>
-      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">&#9776;</button>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Open menu">&#9776;</button>
       <nav class="nav" id="primary-nav" aria-label="Primary">
         ${navLinks}${adminLink}
       </nav>
@@ -141,6 +143,7 @@ export function renderHeader() {
   toggle?.addEventListener('click', () => {
     const open = nav.classList.toggle('open');
     toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
   });
 
   qs('#logout-btn', host)?.addEventListener('click', async (event) => {

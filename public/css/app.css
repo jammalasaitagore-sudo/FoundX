@@ -226,7 +226,15 @@ input[type="file"] { padding: 0.45rem; background: #f8fafc; }
   max-width: 720px;
 }
 .search-bar input { border: none; box-shadow: none; padding-left: 0.6rem; }
+/* Keyboard focus must be visible on every interactive element. */
+a:focus-visible, button:focus-visible, .chip:focus-visible, .tab:focus-visible,
+select:focus-visible, input:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
 .search-bar input:focus { box-shadow: none; }
+.search-bar:focus-within { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14); }
 
 /* ---------------- Stats ---------------- */
 .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; }
@@ -285,8 +293,8 @@ input[type="file"] { padding: 0.45rem; background: #f8fafc; }
   background: #f1f5f9;
   color: var(--ink-2);
 }
-.badge-lost { background: var(--lost-soft); color: var(--lost); }
-.badge-found { background: var(--found-soft); color: var(--found); }
+.badge-lost { background: #fee2e2; color: #b91c1c; }
+.badge-found { background: #d1fae5; color: #047857; }
 .badge-open { background: var(--brand-soft); color: var(--brand-dark); }
 .badge-claimed { background: var(--warn-soft); color: var(--warn); }
 .badge-resolved { background: #f0fdf4; color: #15803d; }
@@ -424,7 +432,7 @@ td.actions { white-space: nowrap; }
   .header-inner { height: auto; padding: 0.6rem 0; flex-wrap: wrap; }
   .nav-toggle { display: inline-block; margin-left: auto; }
   .nav {
-    order: 3;
+    order: 4;
     width: 100%;
     margin: 0.4rem 0 0;
     display: none;
@@ -434,7 +442,8 @@ td.actions { white-space: nowrap; }
     padding-top: 0.5rem;
   }
   .nav.open { display: flex; }
-  .header-actions { margin-left: 0.5rem; }
+  .header-actions { order: 2; margin-left: 0.5rem; }
+  .nav-toggle { order: 3; margin-left: 0.5rem; }
   .header-actions .btn { padding: 0.45rem 0.75rem; font-size: 0.85rem; }
   .hero { padding: 2rem 0 1.75rem; }
   .search-bar { flex-direction: column; }

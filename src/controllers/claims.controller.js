@@ -35,7 +35,7 @@ export const createClaim = asyncHandler(async (req, res) => {
   if (item.user_id === req.user.id) {
     throw ApiError.badRequest('This is your own listing, you cannot claim it.');
   }
-  if (!['open', 'claimed'].includes(item.status)) {
+  if (item.status !== 'open') {
     throw ApiError.badRequest(`This item is "${item.status}" and no longer accepts claims.`);
   }
 
@@ -83,7 +83,7 @@ export const createClaim = asyncHandler(async (req, res) => {
     type: 'claim_received',
     title: 'New claim on your listing',
     body: `${req.user.profile?.full_name ?? 'A student'} claimed "${item.title}". Review it from your dashboard.`,
-    link: `/items/${item.id}`,
+    link: `/item.html?id=${item.id}`,
   });
 
   res.status(201).json({
@@ -216,7 +216,7 @@ export const reviewClaim = asyncHandler(async (req, res) => {
 
   const { status: nextStatus, review_note: reviewNote } = req.body;
 
-  const { error } = await supabaseAdmin
+  const { data: updatedClaim, error } = await supabaseAdmin
     .from('claims')
     .update({
       status: nextStatus,
@@ -224,9 +224,15 @@ export const reviewClaim = asyncHandler(async (req, res) => {
       reviewed_by: req.user.id,
       reviewed_at: new Date().toISOString(),
     })
-    .eq('id', claim.id);
+    .eq('id', claim.id)
+    .eq('status', 'pending') // conditional: a concurrent request cannot double-review
+    .select('id')
+    .maybeSingle();
 
   if (error) throw new ApiError(400, error.message, 'claim_update_failed');
+  if (!updatedClaim) {
+    throw ApiError.conflict('This claim was already reviewed by someone else.');
+  }
 
   const notifications = [
     {
@@ -237,7 +243,7 @@ export const reviewClaim = asyncHandler(async (req, res) => {
         nextStatus === 'approved'
           ? `You can now collect "${claim.item?.title}". The owner has been told to expect you.`
           : `The owner rejected your claim for "${claim.item?.title}".${reviewNote ? ' Note: ' + reviewNote : ''}`,
-      link: `/items/${claim.item_id}`,
+      link: `/item.html?id=${claim.item_id}`,
     },
   ];
 
@@ -281,7 +287,7 @@ export const reviewClaim = asyncHandler(async (req, res) => {
           type: 'claim_rejected',
           title: 'Your claim was rejected',
           body: `Another claim was approved for "${claim.item?.title}".`,
-          link: `/items/${claim.item_id}`,
+          link: `/item.html?id=${claim.item_id}`,
         });
       });
     }
@@ -321,7 +327,7 @@ export const withdrawClaim = asyncHandler(async (req, res) => {
       type: 'system',
       title: 'A claim was withdrawn',
       body: `A student withdrew their claim on "${claim.item?.title}".`,
-      link: `/items/${claim.item_id}`,
+      link: `/item.html?id=${claim.item_id}`,
     });
   }
 

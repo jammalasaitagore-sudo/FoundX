@@ -75,8 +75,14 @@ export async function api(path, { method = 'GET', body, formData, auth = true } 
   const data = await response.json().catch(() => null);
 
   if (!response.ok) {
-    // A dead session should not leave the UI pretending to be logged in.
-    if (response.status === 401 && session.isLoggedIn) session.clear();
+    // A dead session must leave the page, not just clear storage: otherwise the
+    // header still shows a name and every action fails with a cryptic error.
+    if (response.status === 401 && session.isLoggedIn) {
+      session.clear();
+      const next = encodeURIComponent(location.pathname + location.search);
+      location.replace(`/login.html?expired=1&next=${next}`);
+      throw new ApiError('Your session has expired. Please log in again.', 401, 'session_expired');
+    }
     throw new ApiError(
       data?.error?.message || `Request failed with status ${response.status}`,
       response.status,
@@ -93,15 +99,17 @@ export function requireLogin() {
   if (session.isLoggedIn) return true;
   const next = encodeURIComponent(location.pathname + location.search);
   location.replace(`/login.html?next=${next}`);
-  return false;
+  // Throwing stops the calling module: without this the page keeps running its
+  // requests against no session and paints a broken dashboard first.
+  throw new Error('Redirecting to login');
 }
 
 /** Keeps a page admin-only on the client; the API enforces it for real. */
 export function requireAdmin() {
-  if (!requireLogin()) return false;
+  requireLogin();
   if (!session.isAdmin) {
     location.replace('/dashboard.html');
-    return false;
+    throw new Error('Administrator access required');
   }
   return true;
 }

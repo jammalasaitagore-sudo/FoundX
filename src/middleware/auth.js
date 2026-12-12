@@ -19,7 +19,11 @@ async function loadUser(token) {
     .eq('id', data.user.id)
     .maybeSingle();
 
-  if (profileError) return null;
+  if (profileError) {
+    // A database problem is not an authentication failure: say 503, not 401,
+    // so the client does not throw away a perfectly good session.
+    throw new ApiError(503, 'Could not load your profile. Please try again.', 'profile_unavailable');
+  }
 
   return {
     id: data.user.id,

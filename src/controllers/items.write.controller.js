@@ -50,6 +50,11 @@ export const createItem = asyncHandler(async (req, res) => {
     ? await uploadItemImage({ userId: req.user.id, file: req.file })
     : null;
 
+  /** Removes an uploaded photo when the row itself cannot be saved. */
+  const discardImage = async () => {
+    if (imageUrl) await deleteItemImage(imageUrl);
+  };
+
   const { data: inserted, error } = await supabaseAdmin
     .from('items')
     .insert({
@@ -68,7 +73,10 @@ export const createItem = asyncHandler(async (req, res) => {
     .select('id, title, listing_type, category_id, campus_building, user_id')
     .single();
 
-  if (error) throw new ApiError(400, error.message, 'item_create_failed');
+  if (error) {
+    await discardImage();
+    throw new ApiError(400, error.message, 'item_create_failed');
+  }
 
   const item = await fetchFullItem(inserted.id);
 
@@ -159,7 +167,10 @@ export const replaceItemImage = asyncHandler(async (req, res) => {
 
   const imageUrl = await uploadItemImage({ userId: req.user.id, file: req.file });
   const { error } = await supabaseAdmin.from('items').update({ image_url: imageUrl }).eq('id', item.id);
-  if (error) throw new ApiError(400, error.message, 'image_update_failed');
+  if (error) {
+    await deleteItemImage(imageUrl);
+    throw new ApiError(400, error.message, 'image_update_failed');
+  }
 
   if (item.image_url) await deleteItemImage(item.image_url);
 

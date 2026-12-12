@@ -298,7 +298,7 @@ async function loadClaimsForItem(id) {
       });
     });
   } catch (error) {
-    host.innerHTML = `<div class="alert alert-error">${error.message}</div>`;
+    host.innerHTML = `<div class="alert alert-error">${escapeHtml(error.message)}</div>`;
   }
 }
 

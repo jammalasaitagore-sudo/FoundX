@@ -102,11 +102,12 @@ FoundX/
 │   ├── app.js                   # Express app assembly
 │   └── server.js                # HTTP server + graceful shutdown
 ├── supabase/
-│   ├── setup_all.sql            # single-paste schema for the SQL Editor
+│   ├── setup_all.sql            # single-paste schema (0001 + 0002 + 0003 + 0004)
 │   └── migrations/
 │       ├── 0001_init.sql            # schema, triggers, indexes, RLS, storage, stats view
 │       ├── 0002_seed_categories.sql # 9 item categories
-│       └── 0003_hardening.sql       # profile privilege guard, content-only updated_at
+│       ├── 0003_hardening.sql       # profile privilege guard, content-only updated_at
+│       └── 0004_audit_fixes.sql     # profile privacy, atomic view counter
 ├── .env.example
 └── package.json
 ```
@@ -357,7 +358,7 @@ categories, unauthenticated access (401), wrong password (401), invalid registra
 login, profile fetch, logout, and rejection of the revoked token.
 
 **Postman:** import `postman/FoundX.postman_collection.json` and run it — it targets the deployed
-site by default, so no local server or environment is needed. 62 requests with 140 assertions cover
+site by default, so no local server or environment is needed. 62 requests with 141 assertions cover
 success paths, validation failures, ownership and role checks, unauthorised access and token
 revocation — see `postman/README.md`.
 

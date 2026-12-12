@@ -24,7 +24,10 @@ const panels = {
 
 qsa('.tab').forEach((tab) => {
   tab.addEventListener('click', () => {
-    qsa('.tab').forEach((other) => other.classList.toggle('active', other === tab));
+    qsa('.tab').forEach((other) => {
+      other.classList.toggle('active', other === tab);
+      other.setAttribute('aria-selected', String(other === tab));
+    });
     Object.entries(panels).forEach(([key, panel]) => panel.classList.toggle('hidden', key !== tab.dataset.tab));
     loadTab(tab.dataset.tab);
   });
@@ -199,7 +202,7 @@ async function loadClaims() {
       <div class="panel">
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Item</th><th>Claimant</th><th>Status</th><th>Message</th><th>Submitted</th></tr></thead>
+            <thead><tr><th>Item</th><th>Claimant</th><th>Status</th><th>Message</th><th>Submitted</th><th>Actions</th></tr></thead>
             <tbody>
               ${data.claims
                 .map(
@@ -210,6 +213,14 @@ async function loadClaims() {
                   <td>${statusBadge(claim.status)}</td>
                   <td><small>${escapeHtml(claim.message.slice(0, 90))}${claim.message.length > 90 ? '…' : ''}</small></td>
                   <td><small>${formatDate(claim.created_at)}</small></td>
+                  <td class="actions">
+                    ${
+                      claim.status === 'pending'
+                        ? `<button class="btn btn-success btn-sm" data-approve="${claim.id}">Approve</button>
+                           <button class="btn btn-danger btn-sm" data-reject="${claim.id}">Reject</button>`
+                        : '<small class="muted">Reviewed</small>'
+                    }
+                  </td>
                 </tr>`,
                 )
                 .join('')}
@@ -218,6 +229,24 @@ async function loadClaims() {
         </div>
       </div>
     `;
+
+    // Administrators can review claims here, not only on the item page.
+    qsa('[data-approve], [data-reject]', panels.claims).forEach((button) => {
+      button.addEventListener('click', async () => {
+        const status = button.dataset.approve ? 'approved' : 'rejected';
+        const id = button.dataset.approve ?? button.dataset.reject;
+        await withBusy(button, async () => {
+          try {
+            await api(`/claims/${id}/status`, { method: 'PATCH', body: { status } });
+            toast(`Claim ${status}.`, 'success');
+            loadClaims();
+            loadStats();
+          } catch (error) {
+            toast(error.message, 'error');
+          }
+        });
+      });
+    });
   } catch (error) {
     panels.claims.innerHTML = `<div class="alert alert-error">${escapeHtml(error.message)}</div>`;
   }

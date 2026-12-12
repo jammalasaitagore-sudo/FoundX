@@ -8,6 +8,7 @@
  * Exit code is 0 only when everything passes.
  */
 import 'dotenv/config';
+import fs from 'node:fs';
 import { env } from '../src/config/env.js';
 import { supabaseAdmin, supabasePublic } from '../src/config/supabase.js';
 import { mailerConfigured, verifyMailer } from '../src/utils/mailer.js';
@@ -40,7 +41,8 @@ async function main() {
   /* 1. Runtime ------------------------------------------------------- */
   const major = Number(process.versions.node.split('.')[0]);
   record('Node.js version', major >= 20, `v${process.versions.node}`);
-  record('Environment file', true, '.env loaded');
+  const envFile = fs.existsSync(new URL('../.env', import.meta.url)) || fs.existsSync('.env');
+  record('Environment file', envFile, envFile ? '.env found' : 'no .env file - using process environment');
 
   const keyProblems = [];
   if (!/^https:\/\/.+\.supabase\.(co|in)$/.test(env.supabaseUrl)) keyProblems.push('SUPABASE_URL');

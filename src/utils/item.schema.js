@@ -93,7 +93,11 @@ export const STATUS_TRANSITIONS = {
 
 /** Resolves a category slug to its id; throws nothing, returns null when unknown. */
 export async function resolveCategoryId(supabase, { category_id, category }) {
-  if (category_id) return category_id;
+  if (category_id) {
+    // A wrong id would otherwise fail on the foreign key and surface as a 500.
+    const { data } = await supabase.from('categories').select('id').eq('id', category_id).maybeSingle();
+    return data?.id ?? null;
+  }
   if (!category) return null;
 
   const { data } = await supabase.from('categories').select('id').eq('slug', category).maybeSingle();

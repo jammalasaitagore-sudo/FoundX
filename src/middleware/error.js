@@ -1,4 +1,3 @@
-import { ZodError } from 'zod';
 import { ApiError } from '../utils/ApiError.js';
 import { env } from '../config/env.js';
 
@@ -25,14 +24,6 @@ export function errorHandler(err, req, res, _next) {
     code = err.code;
     message = err.message;
     details = err.details;
-  } else if (err instanceof ZodError) {
-    status = 422;
-    code = 'validation_error';
-    message = 'Some fields are invalid.';
-    details = err.issues.map((issue) => ({
-      field: issue.path.join('.') || 'body',
-      message: issue.message,
-    }));
   } else if (err?.type === 'entity.parse.failed') {
     status = 400;
     code = 'invalid_json';

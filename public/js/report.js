@@ -60,8 +60,11 @@ qsa('.chip').forEach((chip) => {
 
 /* ----------------------------- date default ----------------------------- */
 
-qs('#event_date').value = new Date().toISOString().slice(0, 10);
-qs('#event_date').max = new Date().toISOString().slice(0, 10);
+  // Local calendar date, not UTC: at 02:00 IST a UTC date is still yesterday.
+  const today = new Date();
+  const local = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+  qs('#event_date').value = local;
+  qs('#event_date').max = local;
 
 /* ---------------------------- image preview ----------------------------- */
 

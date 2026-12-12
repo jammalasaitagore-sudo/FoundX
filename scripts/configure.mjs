@@ -82,6 +82,10 @@ SUPABASE_URL=${url}
 SUPABASE_ANON_KEY=${anonKey}
 SUPABASE_SERVICE_ROLE_KEY=${secretKey}
 
+SEED_ON_START=${keep('SEED_ON_START', 'false')}
+SEED_PASSWORD=${keep('SEED_PASSWORD', 'FoundX@2026')}
+BASE_URL=${keep('BASE_URL', 'http://localhost:' + keep('PORT', '4000'))}
+
 SUPABASE_STORAGE_BUCKET=${keep('SUPABASE_STORAGE_BUCKET', 'item-images')}
 MAX_UPLOAD_MB=${keep('MAX_UPLOAD_MB', '5')}
 
@@ -95,6 +99,7 @@ SMTP_SECURE=${keep('SMTP_SECURE', 'false')}
 SMTP_USER=${keep('SMTP_USER', '')}
 SMTP_PASS=${keep('SMTP_PASS', '')}
 SMTP_FROM=${keep('SMTP_FROM', '')}
+SMTP_REPLY_TO=${keep('SMTP_REPLY_TO', '')}
 `;
 
   fs.writeFileSync(envPath, contents, { mode: 0o600 });

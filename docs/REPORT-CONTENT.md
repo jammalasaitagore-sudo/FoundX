@@ -64,7 +64,7 @@ matches with a `match_score`; each matched owner receives a `duplicate_alert` no
 | `categories` | 9 | Reference data for filters | PK `id`, unique `slug` |
 | `items` | 12 | Lost and found reports | PK `id`, FK `user_id`, FK `category_id`; `listing_type`, `status` enums; `search_vector` generated column |
 | `claims` | demo run | Ownership claims | PK `id`, FK `item_id`, FK `claimant_id`; unique `(item_id, claimant_id)` |
-| `notifications` | demo run | In-app alerts | PK `id`, FK `user_id`; `is_read` |
+| `notifications` | 0 until a claim or alert | In-app alerts | PK `id`, FK `user_id`; `is_read` |
 | `admin_stats` (view) | 1 | Dashboard counters | Aggregates items, claims, users |
 
 Enums: `user_role`, `listing_type` (lost/found), `item_status` (open/claimed/resolved/archived),
@@ -84,7 +84,7 @@ owner-only writes, admin override, and per-user notifications. The API uses the 
 
 ## 5. API surface
 
-39 endpoints across six groups:
+39 endpoints across seven groups:
 
 | Group | Count | Examples |
 |-------|-------|----------|
@@ -151,7 +151,7 @@ Local run: 12/12 against `http://localhost:4000`. Deployed run: 12/12 against
 | HTTP routes (Phase 3) | 12 claims/notification endpoints return 401 anonymously | 16/16 |
 | Pages and assets (Phase 4) | 8 pages, 11 assets, admin guards | 29/29 |
 | SQL migration | Applied twice to a real PostgreSQL instance | 12/12 behaviour checks |
-| Postman collection | 62 requests, 140 assertions | see Postman evidence |
+| Postman collection | 62 requests, 141 assertions | see Postman evidence |
 
 ### 6.4 Required Postman cases (brief asks for 8+)
 

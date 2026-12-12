@@ -75,7 +75,7 @@ export async function notifyDuplicateOwners(matches, newItem, actorId) {
     type: 'duplicate_alert',
     title: 'A similar item was just reported',
     body: `"${newItem.title}" (${newItem.listing_type}) looks like it could match your listing. Check it before someone else claims it.`,
-    link: `/items/${newItem.id}`,
+    link: `/item.html?id=${newItem.id}`,
   }));
 
   const { error } = await supabaseAdmin.from('notifications').insert(rows);

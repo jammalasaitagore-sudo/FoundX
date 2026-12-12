@@ -17,6 +17,11 @@ if (session.isLoggedIn) {
   location.replace(safeNext());
 }
 
+// Arriving here because a request returned 401? Say so plainly.
+if (param('expired') === '1') {
+  alertBox(alertHost, 'Your session expired. Please log in again to continue.', 'info');
+}
+
 function setFieldError(fieldId, message) {
   const input = qs(`#${fieldId}`);
   const error = qs(`#${fieldId}-error`);

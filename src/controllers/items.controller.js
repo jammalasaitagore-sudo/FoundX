@@ -171,21 +171,42 @@ export const getItem = asyncHandler(async (req, res) => {
   if (error) throw new ApiError(500, error.message, 'item_query_failed');
   if (!data) throw ApiError.notFound('Item not found.');
 
-  // View counter, best effort - never fails the request.
-  supabaseAdmin
-    .from('items')
-    .update({ views: (data.views ?? 0) + 1 })
-    .eq('id', id)
-    .then(({ error: viewError }) => {
-      if (viewError) console.warn('[FoundX] View counter failed:', viewError.message);
-    });
+  // Contact details are personal: only the owner and administrators see them.
+  const isOwner = req.user?.id === data.owner?.id;
+  const isAdmin = req.user?.role === 'admin';
+  let contactInfo = null;
+  if (isOwner || isAdmin) {
+    const { data: contact } = await supabaseAdmin
+      .from('items')
+      .select('contact_info')
+      .eq('id', id)
+      .maybeSingle();
+    contactInfo = contact?.contact_info ?? null;
+  }
+
+  // View counter. The RPC increments in a single statement, so two visitors at
+  // the same moment cannot overwrite each other's count.
+  supabaseAdmin.rpc('increment_item_views', { p_item_id: id }).then(({ error: rpcError }) => {
+    if (!rpcError) return;
+    // Function missing (older database): fall back to a plain update.
+    supabaseAdmin
+      .from('items')
+      .update({ views: (data.views ?? 0) + 1 })
+      .eq('id', id)
+      .then(({ error: viewError }) => {
+        if (viewError) console.warn('[FoundX] View counter failed:', viewError.message);
+      });
+  });
 
   const { count: claimCount } = await supabaseAdmin
     .from('claims')
     .select('id', { count: 'exact', head: true })
     .eq('item_id', id);
 
-  res.json({ success: true, data: { item: { ...data, claim_count: claimCount ?? 0 } } });
+  res.json({
+    success: true,
+    data: { item: { ...data, contact_info: contactInfo, claim_count: claimCount ?? 0 } },
+  });
 });
 
 /** GET /api/meta/categories */

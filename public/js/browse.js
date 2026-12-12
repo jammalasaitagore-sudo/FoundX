@@ -131,7 +131,9 @@ async function loadItems() {
 
     renderPager(pagination);
   } catch (error) {
-    resultsHost.innerHTML = `<div class="alert alert-error">${escapeHtml(error.message)}</div>`;
+    resultsHost.innerHTML = `<div class="alert alert-error">${escapeHtml(error.message)}
+      <button class="btn btn-ghost btn-sm" id="retry" style="margin-left:.6rem" type="button">Try again</button></div>`;
+    qs('#retry')?.addEventListener('click', () => loadItems());
   }
 }
 

@@ -102,7 +102,7 @@ app.get('/api/health', async (_req, res) => {
     data: {
       status: database === 'connected' ? 'ok' : 'degraded',
       service: 'FoundX API',
-      version: '1.5.0',
+      version: '1.6.0',
       environment: env.nodeEnv,
       database,
       ...(detail ? { database_error: detail } : {}),
@@ -116,6 +116,9 @@ app.use('/api', apiRoutes);
 
 // Static front-end (Phase 4 pages live here).
 app.use(express.static(publicDir, { extensions: ['html'] }));
+
+// Older notification links used /items/:id; keep them working.
+app.get('/items/:id', (req, res) => res.redirect(301, `/item.html?id=${encodeURIComponent(req.params.id)}`));
 
 app.use(notFoundHandler);
 app.use(errorHandler);

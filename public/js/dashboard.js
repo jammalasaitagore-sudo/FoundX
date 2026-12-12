@@ -30,7 +30,10 @@ const panels = {
 
 qsa('.tab').forEach((tab) => {
   tab.addEventListener('click', () => {
-    qsa('.tab').forEach((other) => other.classList.toggle('active', other === tab));
+    qsa('.tab').forEach((other) => {
+      other.classList.toggle('active', other === tab);
+      other.setAttribute('aria-selected', String(other === tab));
+    });
     Object.entries(panels).forEach(([key, panel]) =>
       panel.classList.toggle('hidden', key !== tab.dataset.tab),
     );

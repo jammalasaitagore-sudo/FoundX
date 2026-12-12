@@ -124,8 +124,17 @@ Details and how to save screenshots for the report: `postman/README.md`.
 
 ## 8. Push to GitHub
 
-This folder is already a git repository pointing at your GitHub repo, and the project is
-already committed. So:
+If you extracted the zip, this folder is not a repository yet — start one, then push:
+
+```bash
+git init
+git branch -M main
+git remote add origin https://github.com/jammalasaitagore-sudo/FoundX.git
+git add -A
+git commit -m "FoundX: initial commit"
+```
+
+If you cloned or already have the repository, skip the block above. Then:
 
 ```bash
 git status

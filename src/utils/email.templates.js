@@ -4,6 +4,14 @@
  */
 import { env } from '../config/env.js';
 
+/** Escapes user-supplied text before it goes into an HTML email. */
+const esc = (value = '') =>
+  String(value)
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;');
+
 const BRAND = '#4f46e5';
 const INK = '#0f172a';
 const MUTED = '#64748b';
@@ -81,7 +89,7 @@ export function notificationEmail({ name, type, title, body, linkPath }) {
     html: layout({
       heading: copy.heading,
       intro: name ? `Hi ${name.split(' ')[0]},` : 'Hello,',
-      body: `<p style="margin:0;">${body ?? title}</p>`,
+      body: `<p style="margin:0;">${esc(body ?? title)}</p>`,
       action: copy.action,
       actionUrl: linkPath ? link(linkPath) : link('/dashboard.html'),
       footer: 'You can turn these emails off by removing SMTP settings from the server environment.',
