@@ -106,7 +106,7 @@ app.get('/api/health', async (_req, res) => {
     data: {
       status: configured && database === 'connected' ? 'ok' : 'degraded',
       service: 'FoundX API',
-      version: '1.6.6',
+      version: '1.6.7',
       environment: env.nodeEnv,
       database,
       configured,
@@ -121,6 +121,18 @@ app.get('/api/health', async (_req, res) => {
 app.use('/api', apiRoutes);
 
 // Static front-end (Phase 4 pages live here).
+//
+// ES modules are cached aggressively by browsers. After a deploy, a stale
+// module can run against a fresh page and fail silently - no nav, endless
+// skeletons. Every script and stylesheet is forced to revalidate, so a
+// browser can never run yesterday's JavaScript against today's HTML.
+app.use((req, res, next) => {
+  if (/\.(?:js|css)$/i.test(req.path)) {
+    res.setHeader('Cache-Control', 'no-cache, must-revalidate');
+  }
+  next();
+});
+
 app.use(express.static(publicDir, { extensions: ['html'] }));
 
 // Older notification links used /items/:id; keep them working.
