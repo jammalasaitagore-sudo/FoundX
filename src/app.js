@@ -28,18 +28,25 @@ app.use(
   }),
 );
 
-app.use(
-  cors({
-    origin(origin, callback) {
-      // Allow same-origin/server-to-server (no Origin header) and listed origins.
-      if (!origin || env.corsOrigins.includes(origin) || env.corsOrigins.includes('*')) {
-        return callback(null, true);
-      }
-      return callback(ApiError.forbidden(`Origin ${origin} is not allowed by CORS.`));
-    },
-    credentials: true,
-  }),
-);
+/**
+ * CORS applies to the API only.
+ *
+ * Mounting it globally was a bug: browsers fetch ES modules in CORS mode, so a
+ * request for /js/home.js arrives with an Origin header. The middleware then
+ * rejected it with 403, every module failed to load, and the page rendered
+ * with no data and no working buttons. Static files need no CORS headers.
+ */
+const corsOptions = {
+  origin(origin, callback) {
+    // No Origin header: same-origin navigation, curl, or a server-to-server call.
+    if (!origin) return callback(null, true);
+    if (env.corsOrigins.includes('*') || env.corsOrigins.includes(origin)) {
+      return callback(null, true);
+    }
+    return callback(ApiError.forbidden(`Origin ${origin} is not allowed by CORS.`));
+  },
+  credentials: true,
+};
 
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true }));
@@ -106,7 +113,7 @@ app.get('/api/health', async (_req, res) => {
     data: {
       status: configured && database === 'connected' ? 'ok' : 'degraded',
       service: 'FoundX API',
-      version: '1.6.7',
+      version: '1.6.8',
       environment: env.nodeEnv,
       database,
       configured,
@@ -118,7 +125,19 @@ app.get('/api/health', async (_req, res) => {
   });
 });
 
-app.use('/api', apiRoutes);
+app.use(
+  '/api',
+  (req, res, next) => {
+    // CORS only applies to cross-origin requests. A same-origin POST (login,
+    // claims) still sends an Origin header, and must never be rejected because
+    // CORS_ORIGINS happens to be unset or stale on the host.
+    const origin = req.headers.origin;
+    const self = `${req.protocol}://${req.get('host')}`;
+    if (!origin || origin === self) return next();
+    return cors(corsOptions)(req, res, next);
+  },
+  apiRoutes,
+);
 
 // Static front-end (Phase 4 pages live here).
 //
