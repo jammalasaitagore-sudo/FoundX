@@ -1,7 +1,12 @@
-import { api } from './api.js';
+import { api, session } from './api.js';
 import { emptyState, escapeHtml, itemCard, qs, renderHeader, skeletonGrid, toast } from './ui.js';
 
 renderHeader();
+
+// Signed-in visitors do not need the "create an account" line.
+if (session.isLoggedIn) {
+  document.getElementById('hero-auth')?.remove();
+}
 
 /* ---------------------------- search ---------------------------- */
 
