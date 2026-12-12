@@ -97,14 +97,20 @@ app.get('/api/health', async (_req, res) => {
     }
   }
 
-  res.status(database === 'connected' ? 200 : 503).json({
-    success: database === 'connected',
+  const configured = (env.configurationErrors ?? []).length === 0;
+
+  // Always answer 200: a host that fails its health check takes the site
+  // offline, which hides the diagnostic. The body carries the truth.
+  res.status(200).json({
+    success: configured && database === 'connected',
     data: {
-      status: database === 'connected' ? 'ok' : 'degraded',
+      status: configured && database === 'connected' ? 'ok' : 'degraded',
       service: 'FoundX API',
-      version: '1.6.5',
+      version: '1.6.6',
       environment: env.nodeEnv,
       database,
+      configured,
+      ...(configured ? {} : { missing_env: env.configurationErrors }),
       ...(detail ? { database_error: detail } : {}),
       latency_ms: Date.now() - startedAt,
       timestamp: new Date().toISOString(),

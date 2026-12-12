@@ -20,14 +20,14 @@ const clientOptions = {
 };
 
 export const supabaseAdmin = createClient(
-  env.supabaseUrl,
-  env.supabaseServiceRoleKey,
+  env.supabaseUrl || 'https://placeholder.supabase.co',
+  env.supabaseServiceRoleKey || 'placeholder-service-key',
   clientOptions,
 );
 
 export const supabasePublic = createClient(
-  env.supabaseUrl,
-  env.supabaseAnonKey,
+  env.supabaseUrl || 'https://placeholder.supabase.co',
+  env.supabaseAnonKey || 'placeholder-anon-key',
   clientOptions,
 );
 
