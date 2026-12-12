@@ -102,7 +102,7 @@ app.get('/api/health', async (_req, res) => {
     data: {
       status: database === 'connected' ? 'ok' : 'degraded',
       service: 'FoundX API',
-      version: '1.6.4',
+      version: '1.6.5',
       environment: env.nodeEnv,
       database,
       ...(detail ? { database_error: detail } : {}),

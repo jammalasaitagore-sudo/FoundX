@@ -4,6 +4,9 @@
  * so pages never repeat boilerplate.
  */
 
+/** Must match the version the server reports. Checked by the guard at the end of this file. */
+export const CLIENT_VERSION = '1.6.5';
+
 const TOKEN_KEY = 'foundx.token';
 const USER_KEY = 'foundx.user';
 
@@ -126,4 +129,31 @@ export function requireAdmin() {
 /** Query-string helper. */
 export function param(name, fallback = '') {
   return new URLSearchParams(location.search).get(name) ?? fallback;
+}
+
+/**
+ * Stale-build guard.
+ *
+ * A browser can end up running JavaScript from one deploy against HTML from
+ * another - a half-updated cache, or a host still serving a previous build.
+ * The page then fails silently: no header, endless skeletons. If the server
+ * reports a different version from the one compiled into this file, reload
+ * once. The sessionStorage flag stops a reload loop.
+ */
+if (typeof window !== 'undefined') {
+  window.setTimeout(async () => {
+    try {
+      const response = await fetch('/api/health', { cache: 'no-store' });
+      const body = await response.json();
+      const serverVersion = body?.data?.version;
+      if (!serverVersion || serverVersion === CLIENT_VERSION) return;
+      if (sessionStorage.getItem('foundx.version-reload') === CLIENT_VERSION) return;
+      sessionStorage.setItem('foundx.version-reload', CLIENT_VERSION);
+      const url = new URL(location.href);
+      url.searchParams.set('v', CLIENT_VERSION);
+      location.replace(url.toString());
+    } catch {
+      /* offline, or the health route is unavailable: nothing to do */
+    }
+  }, 1500);
 }
