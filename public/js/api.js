@@ -67,8 +67,17 @@ export async function api(path, { method = 'GET', body, formData, auth = true } 
 
   let response;
   try {
-    response = await fetch(`/api${path}`, { method, headers, body: payload });
-  } catch {
+    // A hung request must surface as an error, not an endless skeleton.
+    response = await fetch(`/api${path}`, {
+      method,
+      headers,
+      body: payload,
+      signal: AbortSignal.timeout(20000),
+    });
+  } catch (error) {
+    if (error?.name === 'TimeoutError' || error?.name === 'AbortError') {
+      throw new ApiError('The server took too long to answer. Check your connection and try again.', 0, 'timeout');
+    }
     throw new ApiError('Cannot reach the server. Is it running?', 0, 'network_error');
   }
 

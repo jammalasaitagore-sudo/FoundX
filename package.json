@@ -1,6 +1,6 @@
 {
   "name": "foundx",
-  "version": "1.6.3",
+  "version": "1.6.4",
   "private": true,
   "description": "FoundX - Campus Lost and Found Portal (Express REST API + Supabase)",
   "type": "module",
